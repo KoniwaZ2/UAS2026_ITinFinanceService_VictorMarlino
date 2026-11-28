@@ -10,6 +10,7 @@ import { beriTahu } from "@/src/components/Notifikasi";
 import PilihBahasa from "@/src/components/PilihBahasa";
 import { useBahasa } from "@/src/lib/bahasa";
 import { mengandung, rupiah } from "@/src/lib/format";
+import { useGeser } from "@/src/lib/gerak";
 import { BATAS } from "@/src/lib/konstanta";
 import { PESAN_GALAT } from "@/src/lib/pesanGalat";
 import type { Jalur, MenuPelanggan, Panggilan } from "@/src/lib/tipe";
@@ -22,7 +23,7 @@ import Keranjang, { type AksiKeranjang } from "./Keranjang";
 import LayarBayar from "./LayarBayar";
 import LayarPesanan from "./LayarPesanan";
 import { GambarHeader } from "./Merek";
-import Saring, { lolos, type Saringan, SEMUA } from "./Saring";
+import Saring, { lolos, posisiSaring, type Saringan, SEMUA } from "./Saring";
 import { useKeranjang } from "./useKeranjang";
 import { keLangkah, keMenu, useLangkah } from "./useLangkah";
 
@@ -53,6 +54,9 @@ export default function Pesan({ data, jalur }: { data: DataPesan; jalur: Jalur }
   const gabung = data.keadaan === "bergabung" ? data : null;
   const dinein = jalur.jenis === "dine_in";
   const layar = gabung ? langkah : "menu";
+  // Tombol keranjang melayang tidak ikut digeser: transform pada induknya memindahkan elemen fixed.
+  useGeser(["menu", "pesanan", "bayar"].indexOf(layar), ".aplikasi.pelanggan :is(.layarLanjut, .layarMenu > :not(.melayang))");
+  useGeser(posisiSaring(saring), ".aplikasi.pelanggan .daftarMenu");
   // Satu QR bawa pulang hanya untuk satu pesanan.
   const takBisaPesan = !dinein && Boolean(gabung?.pesanan.length);
 

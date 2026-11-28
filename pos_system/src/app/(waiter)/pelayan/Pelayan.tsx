@@ -7,6 +7,7 @@ import KetersediaanMenu from "@/src/components/KetersediaanMenu";
 import PitaTerputus, { useTerputus } from "@/src/components/PitaTerputus";
 import { useBahasa } from "@/src/lib/bahasa";
 import { useDataPelayan } from "@/src/lib/berkala";
+import { useGeser } from "@/src/lib/gerak";
 import { daftarTugas } from "@/src/lib/tugas";
 import type { DataPelayan, KodeGalat, SasaranSesi } from "@/src/lib/tipe";
 import { LembarBayar } from "./BayarPelayan";
@@ -26,6 +27,7 @@ export default function Pelayan({ awal, admin }: { awal: DataPelayan; admin: boo
   const [galat, setGalat] = useState<KodeGalat | null>(null);
   const [bayar, setBayar] = useState<SasaranSesi | null>(null);
   const [paksa, setPaksa] = useState<SasaranSesi | null>(null);
+  useGeser(["tugas", "meja", "menu"].indexOf(tab), ".aplikasi.pelayan .isiStaf > section:not([hidden])");
 
   const tugas = daftarTugas(data);
   const mejaDipilih = data.meja.find((m) => m.no === meja);

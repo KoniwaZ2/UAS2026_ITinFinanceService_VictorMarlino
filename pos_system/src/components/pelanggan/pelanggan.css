@@ -64,8 +64,10 @@
 .aplikasi .tab:not(.anak) { gap: 0; }
 .aplikasi .tab:not(.anak) button { flex: 1; padding: 0 8px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; }
 .aplikasi .tab button:focus-visible { outline-offset: -3px; }
-.aplikasi .tab:not(.anak) button[aria-pressed="true"] { border-bottom-color: var(--kuning); font-weight: 800; }
-.aplikasi .tab.anak button[aria-pressed="true"] { border-color: var(--kuning); background: var(--kuning); }
+.aplikasi .tab:not(.anak) button[aria-pressed="true"] { font-weight: 800; }
+.aplikasi .tab:not(.anak).meluncur > [aria-pressed="true"]::before { top: auto; bottom: -3px; border-bottom: 3px solid var(--kuning); }
+.aplikasi .tab.anak button[aria-pressed="true"] { border-color: transparent; }
+.aplikasi .tab.anak.meluncur > [aria-pressed="true"]::before { inset: -1.5px; background: var(--kuning); }
 .aplikasi .tab.jenis { width: fit-content; max-width: 100%; margin: 0; padding: 6px; border-radius: var(--radius-kartu); background: var(--kuning-muda); }
 .aplikasi .tab.jenis button:not([aria-pressed="true"]) { background: var(--permukaan); }
 
@@ -175,9 +177,10 @@
 
 /* Metode bayar, QRIS, dan hasil pembayaran */
 .aplikasi .metode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.aplikasi .metode button { display: flex; align-items: center; min-height: 60px; padding: 0; overflow: hidden; border-color: var(--garis); border-radius: var(--radius-input); font-size: 13px; line-height: 1.3; text-align: left; }
-.aplikasi .metode button span { display: grid; flex: none; align-self: stretch; place-items: center; width: 44px; margin-right: 8px; background: var(--kuning-muda); }
-.aplikasi .metode button[aria-pressed="true"] { border: 2px solid var(--kuning); }
+.aplikasi .metode button { display: flex; align-items: center; min-height: 60px; padding: 0; border-color: var(--garis); border-radius: var(--radius-input); font-size: 13px; line-height: 1.3; text-align: left; }
+.aplikasi .metode button span { display: grid; flex: none; align-self: stretch; place-items: center; width: 44px; margin-right: 8px; border-radius: 8px 0 0 8px; background: var(--kuning-muda); }
+.aplikasi .metode button[aria-pressed="true"] { border: 2px solid transparent; }
+.aplikasi .metode.meluncur > [aria-pressed="true"]::before { inset: -2px; border: 2px solid var(--kuning); }
 .aplikasi .metode button[aria-pressed="true"] span { background: var(--kuning); }
 .aplikasi .metode button:focus-visible { outline-offset: 2px; }
 .aplikasi .pesanQris { margin: 0 12px 12px; }
@@ -263,7 +266,7 @@
   .aplikasi .tab:not(.anak) { display: grid; gap: 4px; margin: 0; padding: 0; overflow: visible; }
   .aplikasi .tab button,
   .aplikasi .tab:not(.anak) button { padding: 0 12px; border: 1.5px solid transparent; border-radius: var(--radius-input); text-align: left; white-space: normal; }
-  .aplikasi .tab:not(.anak) button[aria-pressed="true"] { border-color: var(--kuning); background: var(--kuning); }
+  .aplikasi .tab:not(.anak).meluncur > [aria-pressed="true"]::before { inset: -1.5px; border: 0; background: var(--kuning); }
   .aplikasi .tab.anak { padding-left: 12px; border-left: 4px solid var(--kuning-muda); }
   .aplikasi .tab.anak.jenis { width: auto; padding: 0 0 0 12px; border-radius: 0; background: none; margin-left: 16px; }
   .aplikasi .daftarMenu .judulKategori { margin: 4px 0 10px; }

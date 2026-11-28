@@ -8,6 +8,7 @@ import Lembar from "@/src/components/Lembar";
 import { beriTahu } from "@/src/components/Notifikasi";
 import { useBahasa } from "@/src/lib/bahasa";
 import { rupiah } from "@/src/lib/format";
+import { useMeluncur } from "@/src/lib/gerak";
 import { ALAMAT, NAMA_RESTO } from "@/src/lib/konstanta";
 import type { CaraBayar, Jalur } from "@/src/lib/tipe";
 import { useAksi } from "@/src/lib/useAksi";
@@ -51,6 +52,7 @@ export default function LayarBayar({ data, jalur, judul, berhasil }: Props) {
   const [dibatalkan, setDibatalkan] = useState(false);
   const { sibuk, galat, setGalat, jalankan } = useAksi();
   const [aksi, setAksi] = useState<"qris" | "batal" | "panggil">("qris");
+  const penandaMetode = useMeluncur<HTMLDivElement>();
 
   const dinein = jalur.jenis === "dine_in";
   const dipanggil = data.panggilan === "bill" && data.caraBayar === cara;
@@ -209,7 +211,7 @@ export default function LayarBayar({ data, jalur, judul, berhasil }: Props) {
             {data.qrisTersedia && (
               <section className="blok">
                 <h2>{t("Metode pembayaran", "Payment method")}</h2>
-                <div className="metode">
+                <div ref={penandaMetode} className="metode meluncur">
                   <button
                     type="button"
                     aria-pressed={online}

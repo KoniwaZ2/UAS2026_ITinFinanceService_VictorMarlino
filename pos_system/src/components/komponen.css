@@ -42,6 +42,15 @@
 .aplikasi .kerangkaMenu > div { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--garis); border-radius: var(--radius-kartu); }
 @keyframes kilau-app { to { background-position: -150% 0; } }
 
+.aplikasi .gambarQr { display: block; aspect-ratio: 1; }
+.aplikasi .gambarQr svg { display: block; width: 100%; height: 100%; }
+
+/* Penanda pilihan (lihat src/lib/gerak.ts). clip mencegah scroll horizontal tanpa mematikan sticky. */
+.aplikasi { overflow-x: clip; }
+.aplikasi .meluncur { isolation: isolate; }
+.aplikasi .meluncur > * { position: relative; }
+.aplikasi .meluncur > :is([aria-pressed="true"], [aria-current])::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; transform-origin: 0 0; }
+
 /* Header staf */
 .aplikasi .kepala { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px clamp(16px, 4vw, 40px); background: var(--kuning); }
 .aplikasi .merek { font-family: var(--font-display), system-ui, sans-serif; font-size: 1.25rem; font-weight: 800; line-height: 1.15; }
@@ -52,7 +61,6 @@
 .aplikasi .lompat { position: absolute; top: -100px; left: 8px; z-index: 3; padding: 10px 14px; border-radius: var(--radius-input); background: var(--teks); color: #fff; }
 .aplikasi .lompat:focus { top: 8px; }
 
-.aplikasi .sementara { padding: 28px clamp(16px, 4vw, 40px); }
 .aplikasi .galatMuat { display: grid; justify-items: start; gap: 8px; padding: 16px; }
 .aplikasi .galatMuat h2 { margin: 0; }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useBahasa } from "@/src/lib/bahasa";
+import { useMeluncur } from "@/src/lib/gerak";
 import { KATEGORI, type Simpul, SUB } from "@/src/lib/konstanta";
 import type { Kategori, MenuPelanggan } from "@/src/lib/tipe";
 
@@ -14,8 +15,9 @@ export const lolos = (m: MenuPelanggan, s: Saringan) =>
 type Opsi = { kode?: string; label: string };
 
 function Baris({ label, opsi, aktif, pilih, kelas }: { label: string; opsi: Opsi[]; aktif?: string; pilih: (kode?: string) => void; kelas: string }) {
+  const penanda = useMeluncur<HTMLDivElement>();
   return (
-    <div className={kelas} role="group" aria-label={label}>
+    <div ref={penanda} className={`${kelas} meluncur`} role="group" aria-label={label}>
       {opsi.map((o) => (
         <button key={o.kode ?? "semua"} type="button" aria-pressed={o.kode === aktif} onClick={() => pilih(o.kode)}>
           {o.label}
@@ -23,6 +25,14 @@ function Baris({ label, opsi, aktif, pilih, kelas }: { label: string; opsi: Opsi
       ))}
     </div>
   );
+}
+
+// Urutan pilihan dari kiri ke kanan, untuk menentukan arah geser daftar menu.
+export function posisiSaring({ kategori, sub, jenis }: Saringan) {
+  const subs = kategori === "semua" ? [] : (SUB[kategori] ?? []);
+  const urutanSub = subs.findIndex((x) => x.kode === sub);
+  const urutanJenis = subs[urutanSub]?.anak?.findIndex((x) => x.kode === jenis) ?? -1;
+  return (Object.keys(KATEGORI).indexOf(kategori) + 1) * 10000 + (urutanSub + 1) * 100 + urutanJenis + 1;
 }
 
 export default function Saring({ nilai, pilih }: { nilai: Saringan; pilih: (nilai: Saringan) => void }) {

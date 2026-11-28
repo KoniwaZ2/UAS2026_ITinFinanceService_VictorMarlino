@@ -2,6 +2,7 @@
 
 import { ArrowSquareOutIcon, CopyIcon } from "@phosphor-icons/react";
 import { useId, useRef, useState } from "react";
+import GambarQr from "@/src/components/GambarQr";
 import { useBahasa } from "@/src/lib/bahasa";
 
 export default function Tautan({ jalan }: { jalan: string }) {
@@ -24,6 +25,7 @@ export default function Tautan({ jalan }: { jalan: string }) {
 
   return (
     <div className="tautanQr">
+      <GambarQr isi={url} label={t("QR tautan pelanggan", "Customer link QR code")} />
       <label htmlFor={id}>{t("Tautan pelanggan", "Customer link")}</label>
       <input ref={isian} id={id} readOnly value={url} onFocus={(e) => e.currentTarget.select()} />
       <div className="aksiLembar">

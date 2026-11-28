@@ -42,6 +42,7 @@
 .aplikasi.pelayan .bagianMeja h3 { margin: 0; }
 .aplikasi .bagianMeja .status { justify-self: start; }
 .aplikasi .tautanQr { display: grid; gap: 8px; min-width: 0; }
+.aplikasi .tautanQr .gambarQr { justify-self: center; width: min(320px, 100%); }
 .aplikasi .tautanQr label { font-weight: 600; }
 .aplikasi .tautanQr .aksiLembar { margin: 0; }
 .aplikasi .tautanQr .aksiLembar > * { flex: 1 1 0; }

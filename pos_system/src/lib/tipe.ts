@@ -247,3 +247,25 @@ export type TugasPelayan =
   | { jenis: "tanya"; meja: number; tagihan: number };
 
 export type HasilBawaPulang = { ok: true; kode: string } | { ok: false; galat: KodeGalat };
+
+export type Periode = "harian" | "mingguan" | "bulanan";
+
+export type HariLaporan = { tanggal: string; pendapatan: number; jumlahPesanan: number };
+
+export type MenuTerjual = Pick<Menu, "kode" | "nama_id" | "nama_en" | "kategori"> & { porsi: number; pendapatan: number };
+
+// Semua tanggal berformat YYYY-MM-DD menurut waktu Jakarta; mulai dan selesai ikut dihitung.
+export type Laporan = {
+  periode: Periode;
+  acuan: string;
+  mulai: string;
+  selesai: string;
+  pendapatan: number;
+  jumlahPesanan: number;
+  rataRata: number;
+  porsi: number;
+  perMetode: Record<MetodeBayar, number>;
+  perJenis: Record<JenisSesi, number>;
+  harian: HariLaporan[];
+  menu: MenuTerjual[];
+};

@@ -3,7 +3,8 @@
 
 .aplikasi .menuAdmin { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-bottom: 16px; border-bottom: 1px solid var(--garis); }
 .aplikasi .menuAdmin a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 4px; border-bottom: 4px solid transparent; font-size: 1rem; font-weight: 600; line-height: 1.2; text-align: center; }
-.aplikasi .menuAdmin a[aria-current] { border-bottom-color: var(--kuning); font-weight: 800; }
+.aplikasi .menuAdmin a[aria-current] { font-weight: 800; }
+.aplikasi .menuAdmin.meluncur > [aria-current]::before { top: auto; bottom: -4px; border-bottom: 4px solid var(--kuning); }
 .aplikasi .menuAdmin svg { display: none; flex: none; }
 
 .aplikasi .admin .cariSaring,
@@ -37,8 +38,13 @@
   .aplikasi .tataAdmin { display: grid; grid-template-columns: clamp(168px, 18vw, 220px) minmax(0, 1fr); align-items: start; gap: clamp(16px, 2.5vw, 32px); }
   .aplikasi .menuAdmin { position: sticky; top: 76px; grid-auto-flow: row; gap: 4px; margin: 0; border: 0; }
   .aplikasi .menuAdmin a { justify-content: start; gap: 12px; padding: 0 14px; border: 0; border-radius: var(--radius-input); text-align: left; }
-  .aplikasi .menuAdmin a[aria-current] { background: var(--kuning); }
+  .aplikasi .menuAdmin.meluncur > [aria-current]::before { inset: 0; border: 0; background: var(--kuning); }
   .aplikasi .menuAdmin svg { display: block; }
+}
+
+@media (max-width: 700px) {
+  .aplikasi .menuAdmin { display: flex; flex-wrap: wrap; }
+  .aplikasi .menuAdmin a { flex: 1 0 auto; padding: 0 10px; }
 }
 
 @media (min-width: 701px) and (max-width: 860px) {

@@ -21,6 +21,7 @@ postgres                ^4.1.1        | 4.1.1         | Driver PostgreSQL (dipak
 server-only             ^0.0.1        | 0.0.1         | Mencegah modul server dipakai di klien
 @supabase/supabase-js   ^2.119.2      | 2.119.2       | Klien Supabase (Auth, termasuk admin dengan service role)
 @supabase/ssr           ^0.12.7       | 0.12.7        | Sesi Supabase lewat cookie di server dan proxy
+qrcode                  ^1.5.4        | 1.5.4         | Pembuat QR code meja dan bawa pulang (src/components/GambarQr.tsx), keluaran SVG
 
 === 3. DEVDEPENDENSI (devDependencies) ===
 
@@ -29,6 +30,7 @@ Format: paket | spesifikasi di package.json | versi terkunci di package-lock.jso
 @tailwindcss/turbopack  4.3.3         | 4.3.3         | Plugin Tailwind CSS untuk Turbopack
 tailwindcss             4.3.3         | 4.3.3         | CSS utilitas
 @types/node             ^20           | 20.19.43      | Tipe TypeScript untuk Node.js
+@types/qrcode           ^1.5.6        | 1.5.6         | Tipe TypeScript untuk qrcode
 @types/react            ^19           | 19.3.3        | Tipe TypeScript untuk React
 @types/react-dom        ^19           | 19.3.0        | Tipe TypeScript untuk react-dom
 typescript              ^5            | 5.9.3         | Bahasa dan pemeriksa tipe
@@ -37,12 +39,11 @@ eslint-config-next      16.4.6        | 16.4.6        | Konfigurasi ESLint untuk
 
 === 4. LAYANAN EKSTERNAL ===
 
-Sudah dipakai: Supabase dan Midtrans (tanpa SDK). Yang lain direncanakan, belum dipasang.
+Sudah dipakai: Supabase dan Midtrans (lewat HTTP langsung, tanpa SDK). Yang lain direncanakan, belum dipasang.
 
 Supabase        PostgreSQL terkelola dan Supabase Auth (untuk semua staf)
 Midtrans        Pembayaran QRIS (Core API) dan notifikasi pembayaran, langsung ke Vercel tanpa Nginx
 Vercel          Deployment
-Pustaka QR      Pembuat QR code meja dan bawa pulang (belum dipilih)
 Mesin EDC       Pembayaran kartu debit/kredit, di luar aplikasi
 
 === 5. VARIABEL LINGKUNGAN ===

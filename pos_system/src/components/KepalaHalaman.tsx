@@ -3,6 +3,7 @@
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useBahasa } from "@/src/lib/bahasa";
+import { useMeluncur } from "@/src/lib/gerak";
 
 type Tab<K extends string> = { kode: K; teks: string; angka?: number };
 
@@ -16,6 +17,7 @@ type Props<K extends string> = {
 
 export default function KepalaHalaman<K extends string>({ judul, admin, tab, aktif, pilih }: Props<K>) {
   const { t } = useBahasa();
+  const daftarTab = useMeluncur<HTMLDivElement>();
   return (
     <>
       <div className="judulStaf">
@@ -27,7 +29,7 @@ export default function KepalaHalaman<K extends string>({ judul, admin, tab, akt
           </Link>
         )}
       </div>
-      <div className="tabAtas" role="group" aria-label={t("Tampilkan", "Show")}>
+      <div ref={daftarTab} className="tabAtas meluncur" role="group" aria-label={t("Tampilkan", "Show")}>
         {tab.map((x) => (
           <button key={x.kode} type="button" aria-pressed={aktif === x.kode} onClick={() => pilih(x.kode)}>
             {x.teks}

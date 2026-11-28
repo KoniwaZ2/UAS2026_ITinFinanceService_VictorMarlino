@@ -13,6 +13,7 @@ import TombolAksi from "@/src/components/TombolAksi";
 import { useBahasa } from "@/src/lib/bahasa";
 import { useDataDapur } from "@/src/lib/berkala";
 import { mengandung } from "@/src/lib/format";
+import { useGeser } from "@/src/lib/gerak";
 import { KATEGORI } from "@/src/lib/konstanta";
 import type { DataDapur, Kategori, KodeGalat, PesananStaf, StatusDapur } from "@/src/lib/tipe";
 
@@ -88,6 +89,7 @@ export default function Dapur({ awal, admin }: { awal: DataDapur; admin: boolean
   const [status, setStatus] = useState<"semua" | Antre>("semua");
   const [kategori, setKategori] = useState<"semua" | Kategori>("semua");
   const [galat, setGalat] = useState<KodeGalat | null>(null);
+  useGeser(tab === "menu" ? 1 : 0, ".aplikasi.dapur .isiStaf > section:not([hidden])");
 
   const antrean = data.pesanan.filter((p) => p.status !== "diantar");
   const kategoriMenu = new Map(data.menu.map((m) => [m.kode, m.kategori]));

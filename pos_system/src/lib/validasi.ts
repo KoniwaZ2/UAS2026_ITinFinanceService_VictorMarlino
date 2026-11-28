@@ -1,10 +1,12 @@
 import { BATAS, KATEGORI, MAKS_PAX, SUB } from "./konstanta";
-import type { DataMenu, IsiPesanan, Jalur, Kategori, KodeGalat, Peran } from "./tipe";
+import type { DataMenu, IsiPesanan, Jalur, Kategori, KodeGalat, Periode, Peran } from "./tipe";
 
 const POLA_PENGGUNA = /^[a-z0-9]+([._-][a-z0-9]+)*$/;
 const POLA_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const POLA_KODE_QR = /^[A-Za-z0-9_-]{32,128}$/;
 const PERAN: readonly string[] = ["admin", "pelayan", "dapur"] satisfies Peran[];
+const PERIODE: readonly unknown[] = ["harian", "mingguan", "bulanan"] satisfies Periode[];
+const POLA_TANGGAL = /^2\d{3}-\d{2}-\d{2}$/;
 
 type Periksa<T> = { data: T } | { galat: KodeGalat };
 
@@ -16,6 +18,15 @@ export const kodeQrSah = (nilai: unknown): nilai is string => typeof nilai === "
 
 export const paxSah = (nilai: unknown): nilai is number =>
   typeof nilai === "number" && Number.isInteger(nilai) && nilai >= 1 && nilai <= MAKS_PAX;
+
+export const periodeSah = (nilai: unknown): nilai is Periode => PERIODE.includes(nilai);
+
+// Tanggal yang tidak ada di kalender (mis. 2026-02-30) ditolak.
+export function tanggalSah(nilai: unknown): nilai is string {
+  if (typeof nilai !== "string" || !POLA_TANGGAL.test(nilai)) return false;
+  const waktu = new Date(nilai);
+  return !Number.isNaN(waktu.getTime()) && waktu.toISOString().startsWith(nilai);
+}
 
 export function jalurSah(nilai: unknown): nilai is Jalur {
   if (typeof nilai !== "object" || nilai === null) return false;
