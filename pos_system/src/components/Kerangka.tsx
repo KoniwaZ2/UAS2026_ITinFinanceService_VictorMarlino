@@ -23,3 +23,19 @@ export function KerangkaMenu({ jumlah = 4 }: { jumlah?: number }) {
     </div>
   );
 }
+
+export function KerangkaDaftar({ jumlah = 6 }: { jumlah?: number }) {
+  const { t } = useBahasa();
+
+  return (
+    <div className="kerangkaDaftar" aria-busy="true">
+      <span className="sr-only" role="status">{t("Memuat daftar", "Loading the list")}</span>
+      <Kerangka className="cari" />
+      <div>
+        {Array.from({ length: jumlah }, (_, i) => (
+          <Kerangka key={i} className="baris" />
+        ))}
+      </div>
+    </div>
+  );
+}

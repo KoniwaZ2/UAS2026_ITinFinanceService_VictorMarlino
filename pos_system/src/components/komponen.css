@@ -42,6 +42,70 @@
 .aplikasi .kerangkaMenu > div { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--garis); border-radius: var(--radius-kartu); }
 @keyframes kilau-app { to { background-position: -150% 0; } }
 
+/* Header staf */
+.aplikasi .kepala { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px clamp(16px, 4vw, 40px); background: var(--kuning); }
+.aplikasi .merek { font-family: var(--font-display), system-ui, sans-serif; font-size: 1.25rem; font-weight: 800; line-height: 1.15; }
+.aplikasi .kepalaAksi { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.aplikasi .namaStaf { min-width: 0; margin-right: 4px; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.aplikasi .namaStaf .kerangka { width: 96px; }
+.aplikasi .kepala .garis { border-color: var(--teks); white-space: nowrap; }
+.aplikasi .lompat { position: absolute; top: -100px; left: 8px; z-index: 3; padding: 10px 14px; border-radius: var(--radius-input); background: var(--teks); color: #fff; }
+.aplikasi .lompat:focus { top: 8px; }
+
+.aplikasi .sementara { padding: 28px clamp(16px, 4vw, 40px); }
+.aplikasi .galatMuat { display: grid; justify-items: start; gap: 8px; padding: 16px; }
+.aplikasi .galatMuat h2 { margin: 0; }
+
+/* Formulir */
+.aplikasi .formulir { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 8px; }
+.aplikasi .isian { display: grid; gap: 6px; }
+.aplikasi .isian label,
+.aplikasi .pilihan legend { font-weight: 600; }
+.aplikasi .isian small { color: var(--redup); font-size: 13px; }
+.aplikasi .isian textarea { padding: 10px 12px; resize: vertical; }
+.aplikasi .isian [aria-invalid="true"] { border: 2.5px solid var(--teks); }
+.aplikasi .barisSandi { display: flex; gap: 8px; }
+.aplikasi .barisSandi input:not([type="checkbox"], [type="radio"]) { min-width: 0; }
+.aplikasi .barisSandi button { display: grid; flex: none; place-items: center; width: 44px; padding: 0; border-radius: var(--radius-input); }
+.aplikasi .barisSandi button[aria-pressed="true"] { border-color: var(--teks); background: var(--kuning-muda); }
+.aplikasi .pilihan legend { margin-bottom: 6px; }
+.aplikasi .pilihan > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.aplikasi .pilihan label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 12px; border: 1.5px solid var(--kontrol); border-radius: var(--radius-input); cursor: pointer; }
+.aplikasi .pilihan label:has(input:checked) { border-color: var(--kuning); background: var(--kuning-muda); }
+.aplikasi .pilihan label:has(input:disabled) { cursor: not-allowed; opacity: 0.55; }
+.aplikasi .pilihan input[type="radio"] { width: 20px; height: 20px; accent-color: var(--teks); }
+.aplikasi .galat { display: flex; gap: 6px; font-size: 13px; font-weight: 600; }
+.aplikasi .pilihan .galat { margin-top: 6px; }
+.aplikasi .galat svg { flex: none; margin-top: 1px; }
+.aplikasi .peringatan { display: flex; gap: 8px; padding: 10px 12px; border: 2px solid var(--teks); border-radius: var(--radius-input); font-weight: 600; }
+.aplikasi .peringatan svg { flex: none; margin-top: 1px; }
+
+/* Halaman masuk */
+.aplikasi.masuk .papan { min-height: 24svh; gap: 24px; }
+.aplikasi.masuk .petunjuk h2 { margin-bottom: 8px; }
+.aplikasi.masuk .formulir { margin: 16px 0 20px; }
+.aplikasi.masuk .formulir > button { min-height: 52px; }
+.aplikasi .tautan { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.aplikasi .kerangkaDaftar { display: grid; gap: 12px; }
+.aplikasi .kerangkaDaftar > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 8px; }
+.aplikasi .kerangka.cari { max-width: 560px; height: 47px; }
+.aplikasi .kerangka.baris { height: 72px; border-radius: var(--radius-kartu); }
+
+@media (min-width: 860px) {
+  .aplikasi.masuk .papan { min-height: 0; }
+}
+@media (max-width: 859px) {
+  .aplikasi.masuk .papan h1 { max-width: none; font-size: 2.25rem; }
+}
+@media (max-width: 860px) {
+  .aplikasi .kepala { position: static; }
+}
+@media (max-width: 600px) {
+  .aplikasi .kepalaAksi { width: 100%; }
+  .aplikasi .namaStaf { flex: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .notifikasi,
   .aplikasi .kerangka { animation: none; }

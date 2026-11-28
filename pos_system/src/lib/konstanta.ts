@@ -32,3 +32,17 @@ export const KUNCI_BAHASA = "bahasa";
 
 // Berjalan di <head> sebelum halaman digambar. Atribut data-tunggu dilepas oleh SinkronBahasa.
 export const SKRIP_BAHASA = `try{if(localStorage.getItem("${KUNCI_BAHASA}")==="en"){var d=document.documentElement;d.lang="en";d.setAttribute("data-tunggu","")}}catch(e){}`;
+
+// Supabase Auth butuh email; staf hanya mengenal nama pengguna.
+export const DOMAIN_EMAIL_STAF = "staf.ayamkremes.local";
+
+export const BATAS = {
+  penggunaMin: 3,
+  penggunaMaks: 30,
+  sandiMin: 8,
+  sandiMaks: 72,
+  namaStaf: 60,
+  namaMenu: 80,
+  ketMenu: 300,
+  harga: 2147483647,
+} as const;

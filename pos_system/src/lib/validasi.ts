@@ -1,0 +1,72 @@
+import { BATAS, KATEGORI, SUB } from "./konstanta";
+import type { DataMenu, Kategori, KodeGalat, Peran } from "./tipe";
+
+const POLA_PENGGUNA = /^[a-z0-9]+([._-][a-z0-9]+)*$/;
+const POLA_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PERAN: readonly string[] = ["admin", "pelayan", "dapur"] satisfies Peran[];
+
+type Periksa<T> = { data: T } | { galat: KodeGalat };
+
+const teks = (nilai: unknown) => (typeof nilai === "string" ? nilai.trim() : "");
+
+export const uuidSah = (nilai: unknown): nilai is string => typeof nilai === "string" && POLA_UUID.test(nilai);
+
+export const sandiSah = (nilai: unknown): nilai is string =>
+  typeof nilai === "string" &&
+  nilai.length >= BATAS.sandiMin &&
+  new TextEncoder().encode(nilai).length <= BATAS.sandiMaks;
+
+export function bacaPengguna(nilai: unknown): string | null {
+  const pengguna = teks(nilai).toLowerCase();
+  const sah =
+    pengguna.length >= BATAS.penggunaMin &&
+    pengguna.length <= BATAS.penggunaMaks &&
+    POLA_PENGGUNA.test(pengguna);
+  return sah ? pengguna : null;
+}
+
+export function periksaAkun(masukan: unknown): Periksa<{ nama: string; pengguna: string; peran: Peran }> {
+  if (typeof masukan !== "object" || masukan === null) return { galat: "data_tidak_valid" };
+  const isi = masukan as Record<string, unknown>;
+
+  const nama = teks(isi.nama);
+  if (!nama) return { galat: "nama_wajib" };
+  if (nama.length > BATAS.namaStaf) return { galat: "nama_terlalu_panjang" };
+  const pengguna = bacaPengguna(isi.pengguna);
+  if (!pengguna) return { galat: "pengguna_tidak_valid" };
+  if (typeof isi.peran !== "string" || !PERAN.includes(isi.peran)) return { galat: "peran_tidak_valid" };
+
+  return { data: { nama, pengguna, peran: isi.peran as Peran } };
+}
+
+export function periksaMenu(masukan: unknown): Periksa<DataMenu> {
+  if (typeof masukan !== "object" || masukan === null) return { galat: "data_tidak_valid" };
+  const isi = masukan as Record<string, unknown>;
+
+  const nama_id = teks(isi.nama_id);
+  const nama_en = teks(isi.nama_en);
+  if (!nama_id || !nama_en) return { galat: "nama_wajib" };
+  if (nama_id.length > BATAS.namaMenu || nama_en.length > BATAS.namaMenu) return { galat: "nama_terlalu_panjang" };
+
+  const ket_id = teks(isi.ket_id);
+  const ket_en = teks(isi.ket_en);
+  if (ket_id.length > BATAS.ketMenu || ket_en.length > BATAS.ketMenu) return { galat: "ket_terlalu_panjang" };
+
+  const harga = isi.harga;
+  if (typeof harga !== "number" || !Number.isInteger(harga) || harga <= 0 || harga > BATAS.harga) {
+    return { galat: "harga_tidak_valid" };
+  }
+
+  if (typeof isi.kategori !== "string" || !Object.hasOwn(KATEGORI, isi.kategori)) {
+    return { galat: "kategori_tidak_valid" };
+  }
+  const kategori = isi.kategori as Kategori;
+
+  const sub = teks(isi.sub) || null;
+  const jenis = teks(isi.jenis) || null;
+  const simpul = SUB[kategori]?.find((s) => s.kode === sub);
+  if (sub && !simpul) return { galat: "sub_tidak_valid" };
+  if (jenis && !simpul?.anak?.some((a) => a.kode === jenis)) return { galat: "sub_tidak_valid" };
+
+  return { data: { nama_id, nama_en, ket_id, ket_en, harga, kategori, sub, jenis } };
+}

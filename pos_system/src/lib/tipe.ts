@@ -99,3 +99,29 @@ export type Pembayaran = {
   dibuat_pada: Waktu;
   lunas_pada: Waktu | null;
 };
+
+export type DataMenu = Pick<Menu, "nama_id" | "nama_en" | "ket_id" | "ket_en" | "harga" | "kategori" | "sub" | "jenis">;
+export type DataAkun = Pick<Staf, "nama" | "pengguna" | "peran" | "aktif">;
+
+export type KodeGalat =
+  | "isian_kosong"
+  | "masuk_gagal"
+  | "terlalu_sering"
+  | "data_tidak_valid"
+  | "nama_wajib"
+  | "nama_terlalu_panjang"
+  | "ket_terlalu_panjang"
+  | "harga_tidak_valid"
+  | "kategori_tidak_valid"
+  | "sub_tidak_valid"
+  | "menu_tidak_ada"
+  | "pengguna_tidak_valid"
+  | "pengguna_dipakai"
+  | "peran_tidak_valid"
+  | "sandi_tidak_valid"
+  | "sandi_lemah"
+  | "akun_tidak_ada"
+  | "admin_terakhir"
+  | "layanan_gagal";
+
+export type Hasil = { ok: true } | { ok: false; galat: KodeGalat };

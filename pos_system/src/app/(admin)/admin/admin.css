@@ -1,0 +1,52 @@
+.aplikasi .admin { padding: 28px clamp(16px, 4vw, 40px) 96px; }
+.aplikasi .admin main { min-width: 0; }
+
+.aplikasi .menuAdmin { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-bottom: 16px; border-bottom: 1px solid var(--garis); }
+.aplikasi .menuAdmin a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 4px; border-bottom: 4px solid transparent; font-size: 1rem; font-weight: 600; white-space: nowrap; }
+.aplikasi .menuAdmin a[aria-current] { border-bottom-color: var(--kuning); font-weight: 800; }
+.aplikasi .menuAdmin svg { display: none; flex: none; }
+
+.aplikasi .admin .cariSaring,
+.aplikasi .admin .kerangka.cari { max-width: 560px; }
+.aplikasi button.tombolTambah { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 0 14px; border-radius: var(--radius-input); }
+
+.aplikasi .daftar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 8px; margin-top: 8px; }
+.aplikasi .daftar li { display: grid; }
+.aplikasi .daftar button { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 8px 12px; border-color: var(--garis); border-radius: var(--radius-kartu); font-weight: 400; text-align: left; }
+.aplikasi .daftar button:hover { background: var(--kuning-muda); }
+.aplikasi .daftar button.barisMenu { padding-left: 8px; }
+.aplikasi .daftar svg { flex: none; }
+.aplikasi .daftar [data-habis="true"] .foto { filter: grayscale(1); opacity: 0.6; }
+.aplikasi .utamaBaris { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+.aplikasi .utamaBaris small { color: var(--redup); font-size: 13px; }
+.aplikasi .kosong { padding: 16px 0; }
+
+.aplikasi .foto { position: relative; display: grid; flex: none; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-input); background: var(--garis); color: var(--redup); }
+.aplikasi .foto img { object-fit: cover; }
+
+.aplikasi .status { display: inline-block; padding: 2px 10px; border: 1.5px solid var(--kontrol); border-radius: var(--radius-tombol); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.aplikasi .status[data-status="mati"] { border-style: dashed; color: var(--redup); }
+
+.aplikasi .pratinjau { display: flex; align-items: center; gap: 12px; }
+.aplikasi .alasan { padding: 10px 12px; border-radius: var(--radius-input); background: var(--kuning-muda); }
+.aplikasi button.hapus,
+.aplikasi button.aturSandi { justify-self: start; }
+.aplikasi .simpan { position: sticky; bottom: -20px; display: grid; gap: 8px; margin-bottom: -20px; padding: 12px 0 20px; border-top: 1px solid var(--garis); background: var(--permukaan); }
+
+@media (min-width: 701px) {
+  .aplikasi .tataAdmin { display: grid; grid-template-columns: clamp(168px, 18vw, 220px) minmax(0, 1fr); align-items: start; gap: clamp(16px, 2.5vw, 32px); }
+  .aplikasi .menuAdmin { position: sticky; top: 76px; grid-auto-flow: row; gap: 4px; margin: 0; border: 0; }
+  .aplikasi .menuAdmin a { justify-content: start; gap: 12px; padding: 0 14px; border: 0; border-radius: var(--radius-input); }
+  .aplikasi .menuAdmin a[aria-current] { background: var(--kuning); }
+  .aplikasi .menuAdmin svg { display: block; }
+}
+
+@media (min-width: 701px) and (max-width: 860px) {
+  .aplikasi .menuAdmin { top: 12px; }
+}
+
+@media (max-width: 480px) {
+  .aplikasi .admin .barisCari { gap: 6px; }
+  .aplikasi .admin .barisCari button { padding: 0 10px; }
+  .aplikasi .admin .tombolSaring svg { display: none; }
+}
