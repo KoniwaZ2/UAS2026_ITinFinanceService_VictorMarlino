@@ -1,0 +1,56 @@
+# Daftar kebutuhan proyek pos_system (Ayam Kremes Sedap).
+# Ini BUKAN berkas untuk pip. Proyek ini Node.js, bukan Python.
+# Pasang dependensi dengan: npm install (memakai package-lock.json)
+
+=== 1. PERANGKAT LUNAK ===
+
+Node.js     >= 20.9.0    (syarat minimum Next.js 16; field "engines" di node_modules/next/package.json)
+                         TODO verify: belum diuji dengan versi ini
+npm         TODO verify: versi tidak dikunci. package-lock.json lockfileVersion 3 (npm 7 atau lebih baru)
+Browser     modern (Chrome, Edge, Firefox, Safari terbaru). Tidak ada versi yang diuji.
+
+=== 2. DEPENDENSI (dependencies) ===
+
+Format: paket | spesifikasi di package.json | versi terkunci di package-lock.json
+
+next                    16.4.6        | 16.4.6        | Framework (App Router)
+react                   19.3.0        | 19.3.0        | Pustaka UI
+react-dom               19.3.0        | 19.3.0        | Renderer React untuk browser
+postgres                ^4.1.1        | 4.1.1         | Driver PostgreSQL (dipakai src/lib/db.ts)
+@phosphor-icons/react   ^2.1.10       | 2.1.10        | Ikon
+server-only             ^0.0.1        | 0.0.1         | Mencegah modul server dipakai di klien
+
+=== 3. DEVDEPENDENSI (devDependencies) ===
+
+Format: paket | spesifikasi di package.json | versi terkunci di package-lock.json
+
+@tailwindcss/turbopack  4.3.3         | 4.3.3         | Plugin Tailwind CSS untuk Turbopack
+tailwindcss             4.3.3         | 4.3.3         | CSS utilitas
+@types/node             ^20           | 20.19.43      | Tipe TypeScript untuk Node.js
+@types/react            ^19           | 19.3.3        | Tipe TypeScript untuk React
+@types/react-dom        ^19           | 19.3.0        | Tipe TypeScript untuk react-dom
+typescript              ^5            | 5.9.3         | Bahasa dan pemeriksa tipe
+eslint                  ^9            | 9.39.5        | Linter
+eslint-config-next      16.4.6        | 16.4.6        | Konfigurasi ESLint untuk Next.js
+
+=== 4. LAYANAN EKSTERNAL (direncanakan, BELUM dipasang) ===
+
+Supabase        PostgreSQL terkelola dan Supabase Auth (untuk admin)
+Midtrans        Pembayaran QRIS dan notifikasi pembayaran
+Nginx           Proxy untuk notifikasi Midtrans
+Vercel          Deployment
+Pustaka QR      Pembuat QR code meja dan bawa pulang (belum dipilih)
+Mesin EDC       Pembayaran kartu debit/kredit, di luar aplikasi
+
+=== 5. VARIABEL LINGKUNGAN ===
+
+DATABASE_URL    Dibaca oleh src/lib/db.ts dan scripts/check-db.mjs.
+                Simpan di .env.local (diabaikan Git). Nilai tidak dicantumkan di sini.
+
+=== 6. PERINTAH ===
+
+npm install
+npm run dev
+npm run build
+npm run start
+npm run lint
