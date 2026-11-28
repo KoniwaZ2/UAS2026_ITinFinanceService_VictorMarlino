@@ -22,6 +22,16 @@ export const PESAN_GALAT: Record<KodeGalat, Teks> = {
   kategori_tidak_valid: { id: "Pilih kategori.", en: "Choose a category." },
   sub_tidak_valid: { id: "Pilih sub kategori dan jenis yang sesuai.", en: "Choose a matching subcategory and type." },
   menu_tidak_ada: { id: "Menu ini sudah tidak ada. Muat ulang halaman.", en: "This item no longer exists. Reload the page." },
+  foto_tidak_valid: {
+    id: "Berkas ini tidak bisa dibaca sebagai gambar. Pilih foto JPG, PNG, atau WebP.",
+    en: "This file could not be read as an image. Choose a JPG, PNG or WebP photo.",
+  },
+  foto_terlalu_besar: { id: "Ukuran foto masih terlalu besar. Pilih foto lain.", en: "The photo is still too large. Choose another one." },
+  foto_belum_siap: {
+    id: "Penyimpanan foto belum disiapkan. Jalankan migrasi bucket foto-menu di Supabase.",
+    en: "Photo storage is not set up yet. Run the foto-menu bucket migration in Supabase.",
+  },
+  foto_gagal: { id: "Foto gagal disimpan. Coba lagi sebentar.", en: "The photo could not be saved. Try again shortly." },
   pengguna_tidak_valid: {
     id: `Nama pengguna ${BATAS.penggunaMin} sampai ${BATAS.penggunaMaks} karakter: huruf, angka, serta titik, garis bawah, atau tanda hubung di tengah.`,
     en: `Usernames take ${BATAS.penggunaMin} to ${BATAS.penggunaMaks} characters: letters, numbers, and a dot, underscore or hyphen in between.`,

@@ -29,6 +29,9 @@
 .aplikasi .status[data-status="mati"] { border-style: dashed; color: var(--redup); }
 
 .aplikasi .pratinjau { display: flex; align-items: center; gap: 12px; }
+.aplikasi .isianFoto { display: grid; gap: 8px; min-width: 0; }
+.aplikasi .isianFoto legend { margin-bottom: 6px; font-weight: 600; }
+.aplikasi .aksiFoto { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .aplikasi .alasan { padding: 10px 12px; border-radius: var(--radius-input); background: var(--kuning-muda); }
 .aplikasi button.hapus,
 .aplikasi button.aturSandi { justify-self: start; }

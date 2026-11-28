@@ -2,14 +2,21 @@
 
 import { TrashIcon } from "@phosphor-icons/react";
 import { useRef, useState, useTransition } from "react";
-import { hapusMenu, tambahMenu, tandaiHabis, ubahMenu } from "@/src/app/(admin)/aksiMenu";
+import { hapusFoto, hapusMenu, tambahMenu, tandaiHabis, ubahMenu, unggahFoto } from "@/src/app/(admin)/aksiMenu";
 import { aman, fokusGalat, Isian, IsianPanjang, Peringatan, Pilihan } from "@/src/components/Formulir";
 import Lembar from "@/src/components/Lembar";
 import { beriTahu } from "@/src/components/Notifikasi";
 import { useBahasa } from "@/src/lib/bahasa";
 import { BATAS, KATEGORI, SUB } from "@/src/lib/konstanta";
 import type { Kategori, KodeGalat, Menu } from "@/src/lib/tipe";
-import FotoMenu from "./FotoMenu";
+import IsianFoto, { type UbahanFoto } from "./IsianFoto";
+
+function simpanFoto(kode: string, ubahan: NonNullable<UbahanFoto>) {
+  if (ubahan === "hapus") return hapusFoto(kode);
+  const isian = new FormData();
+  isian.set("foto", ubahan.berkas);
+  return unggahFoto(kode, isian);
+}
 
 export default function LembarMenu({ menu, selesai }: { menu?: Menu; selesai: () => void }) {
   const { bahasa, t } = useBahasa();
@@ -25,6 +32,11 @@ export default function LembarMenu({ menu, selesai }: { menu?: Menu; selesai: ()
   const [dicoba, setDicoba] = useState(false);
   const [galatKirim, setGalatKirim] = useState<KodeGalat | null>(null);
   const [yakinHapus, setYakinHapus] = useState(false);
+  const [ubahanFoto, setUbahanFoto] = useState<UbahanFoto>(null);
+  const [memproses, setMemproses] = useState(false);
+  const [fotoGagal, setFotoGagal] = useState(false);
+  // Menu baru yang sudah tersimpan tidak boleh ditambahkan lagi saat foto dicoba ulang.
+  const [kodeBaru, setKodeBaru] = useState<string>();
   const [sibuk, mulai] = useTransition();
   const form = useRef<HTMLFormElement>(null);
 
@@ -43,9 +55,10 @@ export default function LembarMenu({ menu, selesai }: { menu?: Menu; selesai: ()
 
   function kirim(e: React.FormEvent) {
     e.preventDefault();
-    if (sibuk) return;
+    if (sibuk || memproses) return;
     setDicoba(true);
     setGalatKirim(null);
+    setFotoGagal(false);
     if (!kategori || Object.values(galat).some(Boolean)) {
       fokusGalat(form.current);
       return;
@@ -62,8 +75,22 @@ export default function LembarMenu({ menu, selesai }: { menu?: Menu; selesai: ()
     };
     const habis = sedia === "tidak";
     mulai(async () => {
-      let hasil = await aman(() => (menu ? ubahMenu(menu.kode, data) : tambahMenu(data)));
+      let kode = menu?.kode ?? kodeBaru;
+      let hasil = await aman(async () => {
+        if (kode) return ubahMenu(kode, data);
+        const baru = await tambahMenu(data);
+        if (baru.ok) {
+          kode = baru.kode;
+          setKodeBaru(baru.kode);
+        }
+        return baru;
+      });
       if (hasil.ok && menu && habis !== menu.habis) hasil = await aman(() => tandaiHabis(menu.kode, habis));
+      if (hasil.ok && kode && ubahanFoto) {
+        const tujuan = kode;
+        hasil = await aman(() => simpanFoto(tujuan, ubahanFoto));
+        setFotoGagal(!hasil.ok);
+      }
       if (!hasil.ok) {
         setGalatKirim(hasil.galat);
         fokusGalat(form.current);
@@ -79,6 +106,7 @@ export default function LembarMenu({ menu, selesai }: { menu?: Menu; selesai: ()
       const hasil = await aman(() => hapusMenu(target.kode));
       if (!hasil.ok) {
         setYakinHapus(false);
+        setFotoGagal(false);
         setGalatKirim(hasil.galat);
         fokusGalat(form.current);
         return;
@@ -90,12 +118,9 @@ export default function LembarMenu({ menu, selesai }: { menu?: Menu; selesai: ()
 
   return (
     <>
-      <Lembar judul={menu ? t("Ubah menu", "Edit item") : t("Tambah menu", "Add item")} tutup={sibuk ? undefined : selesai} tutupLabel={t("Batal", "Cancel")}>
+      <Lembar judul={menu ? t("Ubah menu", "Edit item") : t("Tambah menu", "Add item")} tutup={sibuk ? undefined : selesai} tutupLabel={kodeBaru ? t("Tutup", "Close") : t("Batal", "Cancel")}>
         <form ref={form} className="formulir" noValidate onSubmit={kirim}>
-          <div className="pratinjau">
-            <FotoMenu foto={menu?.foto} ukuran={88} />
-            <p className="redup">{t("Unggah foto belum tersedia.", "Photo upload is not available yet.")}</p>
-          </div>
+          <IsianFoto foto={menu?.foto ?? null} ubahan={ubahanFoto} ubah={setUbahanFoto} memproses={memproses} setMemproses={setMemproses} terkunci={sibuk} />
           <Isian label={t("Nama (Indonesia)", "Name (Indonesian)")} lang="id" maxLength={BATAS.namaMenu} value={namaId} onChange={(e) => setNamaId(e.target.value)} galat={tampil.namaId} />
           <Isian label={t("Nama (Inggris)", "Name (English)")} lang="en" maxLength={BATAS.namaMenu} value={namaEn} onChange={(e) => setNamaEn(e.target.value)} galat={tampil.namaEn} />
           <IsianPanjang label={t("Deskripsi (Indonesia)", "Description (Indonesian)")} lang="id" maxLength={BATAS.ketMenu} value={ketId} onChange={(e) => setKetId(e.target.value)} />
@@ -135,9 +160,11 @@ export default function LembarMenu({ menu, selesai }: { menu?: Menu; selesai: ()
             </>
           )}
           <div className="simpan">
-            <Peringatan kode={galatKirim} />
-            <button type="submit" className="utama" disabled={sibuk}>
-              {sibuk ? t("Menyimpan...", "Saving...") : menu ? t("Simpan perubahan", "Save changes") : t("Tambah menu", "Add item")}
+            <Peringatan kode={galatKirim}>
+              {fotoGagal && ` ${t("Data menu sudah tersimpan. Simpan lagi untuk mengulang foto.", "The item details are saved. Save again to retry the photo.")}`}
+            </Peringatan>
+            <button type="submit" className="utama" disabled={sibuk || memproses}>
+              {sibuk ? t("Menyimpan...", "Saving...") : menu || kodeBaru ? t("Simpan perubahan", "Save changes") : t("Tambah menu", "Add item")}
             </button>
           </div>
         </form>

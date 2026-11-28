@@ -134,3 +134,13 @@ export function periksaMenu(masukan: unknown): Periksa<DataMenu> {
 
   return { data: { nama_id, nama_en, ket_id, ket_en, harga, kategori, sub, jenis } };
 }
+
+// Jenis ditentukan dari isi berkas, bukan dari nama atau MIME kiriman.
+export function jenisFoto(isi: Uint8Array) {
+  const cocok = (mulai: number, pola: number[]) => pola.every((byte, i) => isi[mulai + i] === byte);
+  if (cocok(0, [0xff, 0xd8, 0xff])) return { akhiran: "jpg", mime: "image/jpeg" };
+  if (cocok(0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return { akhiran: "png", mime: "image/png" };
+  // "RIFF", 4 byte ukuran, lalu "WEBP".
+  if (cocok(0, [0x52, 0x49, 0x46, 0x46]) && cocok(8, [0x57, 0x45, 0x42, 0x50])) return { akhiran: "webp", mime: "image/webp" };
+  return null;
+}

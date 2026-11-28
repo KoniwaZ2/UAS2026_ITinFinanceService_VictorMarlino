@@ -28,6 +28,8 @@ export const SUB: Partial<Record<Kategori, Simpul[]>> = {
   ],
 };
 
+export const BUCKET_FOTO = "foto-menu";
+
 export const KUNCI_BAHASA = "bahasa";
 
 // Berjalan di <head> sebelum halaman digambar. Atribut data-tunggu dilepas oleh SinkronBahasa.
@@ -45,6 +47,8 @@ export const BATAS = {
   namaMenu: 80,
   ketMenu: 300,
   harga: 2147483647,
+  // Di bawah batas body Server Action bawaan (1 MB).
+  fotoByte: 900 * 1024,
   namaTamu: 20,
   catatanItem: 80,
   catatanPesanan: 120,

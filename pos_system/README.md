@@ -24,7 +24,7 @@ Buat berkas `.env.local` di folder `pos_system/`. Berkas ini diabaikan Git (`.en
 | `DATABASE_URL` | `src/lib/db.ts`, `scripts/check-db.mjs` | String koneksi PostgreSQL dari Supabase. Wajib. Koneksi memakai SSL. |
 | `NEXT_PUBLIC_SUPABASE_URL` | `src/lib/supabaseEnv.ts` | URL proyek Supabase. Wajib. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `src/lib/supabaseEnv.ts` | Kunci anon (publishable). Wajib. |
-| `SUPABASE_SERVICE_ROLE_KEY` | `src/lib/supabaseAdmin.ts` | Kunci service role, hanya di server. Wajib untuk membuat dan mengubah akun staf di `/admin/akun`. |
+| `SUPABASE_SERVICE_ROLE_KEY` | `src/lib/supabaseAdmin.ts` | Kunci service role, hanya di server. Wajib untuk membuat dan mengubah akun staf di `/admin/akun` serta mengunggah foto menu di `/admin/menu`. |
 | `MIDTRANS_SERVER_KEY` | `src/lib/midtrans.ts` | Server Key Midtrans. Kosong berarti QRIS nonaktif. |
 | `MIDTRANS_IS_PRODUCTION` | `src/lib/midtrans.ts` | `true` memakai `api.midtrans.com`. Nilai lain memakai sandbox. |
 
@@ -46,6 +46,7 @@ MIDTRANS_IS_PRODUCTION=false
    1. `20261128000001_skema_awal.sql`: tabel, view `v_pesanan` dan `v_pesanan_dapur`, fungsi dan trigger, RLS aktif, hak akses `anon` dan `authenticated` dicabut.
    2. `20261128000002_data_awal.sql`: 8 meja (nomor 1 sampai 8) dan menu awal.
    3. `20261128000003_kode_menu.sql`: mengganti kode menu menjadi `MKN-001`, `MNM-001`, `DST-001`. Jalankan setelah berkas 2.
+   4. `20261128000004_foto_menu.sql`: bucket publik `foto-menu` di Supabase Storage untuk foto menu. Aman dijalankan ulang.
 3. Di Authentication, nonaktifkan pendaftaran mandiri dan anonim. `TODO: verify`: pengaturan ini ada di dashboard Supabase dan tidak bisa dibaca dari kode.
 4. Buat admin pertama:
    1. Di Authentication > Users, tambah user dengan email `admin@staf.ayamkremes.local`. Centang Auto Confirm User (`TODO: verify` label di dashboard).

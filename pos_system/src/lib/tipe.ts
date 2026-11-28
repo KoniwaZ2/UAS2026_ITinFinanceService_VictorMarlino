@@ -116,6 +116,10 @@ export type KodeGalat =
   | "kategori_tidak_valid"
   | "sub_tidak_valid"
   | "menu_tidak_ada"
+  | "foto_tidak_valid"
+  | "foto_terlalu_besar"
+  | "foto_belum_siap"
+  | "foto_gagal"
   | "pengguna_tidak_valid"
   | "pengguna_dipakai"
   | "peran_tidak_valid"
@@ -247,6 +251,9 @@ export type TugasPelayan =
   | { jenis: "tanya"; meja: number; tagihan: number };
 
 export type HasilBawaPulang = { ok: true; kode: string } | { ok: false; galat: KodeGalat };
+
+// kode menu yang baru dibuat.
+export type HasilTambahMenu = HasilBawaPulang;
 
 export type Periode = "harian" | "mingguan" | "bulanan";
 
