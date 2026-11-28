@@ -1,0 +1,51 @@
+.aplikasi .isiPelayan { padding: 24px clamp(16px, 4vw, 40px) 96px; }
+.aplikasi.pelayan h1 { margin-bottom: 16px; }
+.aplikasi.pelayan h2 { margin: 20px 0 12px; }
+.aplikasi.pelayan .pitaTerputus { position: fixed; inset: auto 0 0; }
+
+.aplikasi .denah { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 8px; }
+.aplikasi .denah li { display: grid; }
+.aplikasi .denah button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 128px; padding: 10px 4px; border: 2px solid var(--kontrol); border-radius: var(--radius-kartu); font-size: 13px; line-height: 1.3; }
+.aplikasi .denah button[data-aktif="false"] { border-style: dashed; font-weight: 400; }
+.aplikasi .denah button[data-perhatian="true"] { border-color: var(--teks); background: var(--kuning-muda); }
+.aplikasi .denah strong { font-family: var(--font-display), system-ui, sans-serif; font-size: 1.8rem; line-height: 1.1; }
+.aplikasi .denah .titik { display: flex; gap: 3px; }
+.aplikasi .denah i { width: 8px; height: 8px; border: 1.5px solid var(--teks); border-radius: 50%; }
+.aplikasi .denah i[data-isi="true"] { background: var(--teks); }
+.aplikasi .denah em { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-tombol); background: var(--kuning); font-style: normal; font-weight: 700; }
+.aplikasi .denah .kerangka.petak { height: 128px; border-radius: var(--radius-kartu); }
+.aplikasi .isiPelayan > .kerangka.cari { margin-bottom: 20px; }
+
+.aplikasi button.buatQr { width: 100%; margin-bottom: 12px; }
+.aplikasi .daftarBawa { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 8px; margin-top: 8px; }
+.aplikasi .daftarBawa li { display: grid; align-content: start; gap: 8px; padding: 12px; border: 1.5px solid var(--garis); border-radius: var(--radius-kartu); }
+.aplikasi .daftarBawa header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; overflow-wrap: anywhere; }
+.aplikasi.pelayan .daftarBawa h3 { margin: 0; font-size: 1.2rem; }
+.aplikasi .daftarBawa .aksiLembar { margin: 0; }
+.aplikasi .daftarBawa .redup { font-size: 13px; }
+
+.aplikasi .bagianMeja { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--garis); }
+.aplikasi.pelayan .bagianMeja h3 { margin: 0; }
+.aplikasi .bagianMeja .status { justify-self: start; }
+.aplikasi .tautanQr { display: grid; gap: 8px; min-width: 0; }
+.aplikasi .tautanQr label { font-weight: 600; }
+.aplikasi .tautanQr .aksiLembar { margin: 0; }
+.aplikasi .tautanQr .aksiLembar > * { flex: 1 1 0; }
+.aplikasi .tautanQr [role="status"] { font-size: 13px; font-weight: 600; }
+
+@media (min-width: 701px) {
+  .aplikasi .denah { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .aplikasi .denah button { min-height: 150px; font-size: 15px; }
+  .aplikasi .denah strong { font-size: 2.6rem; }
+  .aplikasi .denah i { width: 10px; height: 10px; }
+  .aplikasi.pelayan .lembar { margin: auto; border-radius: var(--radius-kartu); }
+}
+
+@media (min-width: 1024px) {
+  .aplikasi .belahPelayan { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 380px); align-items: start; gap: 32px; }
+  .aplikasi .belahPelayan .daftarBawa { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (min-width: 1440px) {
+  .aplikasi .belahPelayan .denah { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}

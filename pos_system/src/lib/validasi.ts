@@ -1,8 +1,9 @@
-import { BATAS, KATEGORI, SUB } from "./konstanta";
-import type { DataMenu, Kategori, KodeGalat, Peran } from "./tipe";
+import { BATAS, KATEGORI, MAKS_PAX, SUB } from "./konstanta";
+import type { DataMenu, IsiPesanan, Jalur, Kategori, KodeGalat, Peran } from "./tipe";
 
 const POLA_PENGGUNA = /^[a-z0-9]+([._-][a-z0-9]+)*$/;
 const POLA_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const POLA_KODE_QR = /^[A-Za-z0-9_-]{32,128}$/;
 const PERAN: readonly string[] = ["admin", "pelayan", "dapur"] satisfies Peran[];
 
 type Periksa<T> = { data: T } | { galat: KodeGalat };
@@ -10,6 +11,52 @@ type Periksa<T> = { data: T } | { galat: KodeGalat };
 const teks = (nilai: unknown) => (typeof nilai === "string" ? nilai.trim() : "");
 
 export const uuidSah = (nilai: unknown): nilai is string => typeof nilai === "string" && POLA_UUID.test(nilai);
+
+export const kodeQrSah = (nilai: unknown): nilai is string => typeof nilai === "string" && POLA_KODE_QR.test(nilai);
+
+export const paxSah = (nilai: unknown): nilai is number =>
+  typeof nilai === "number" && Number.isInteger(nilai) && nilai >= 1 && nilai <= MAKS_PAX;
+
+export function jalurSah(nilai: unknown): nilai is Jalur {
+  if (typeof nilai !== "object" || nilai === null) return false;
+  const { jenis, kode } = nilai as Record<string, unknown>;
+  return (jenis === "dine_in" || jenis === "take_away") && kodeQrSah(kode);
+}
+
+// Isian satu baris: karakter kendali dan spasi beruntun jadi satu spasi.
+const satuBaris = (nilai: unknown) => teks(nilai).replace(/[\s\u0000-\u001f\u007f-\u009f]+/g, " ").trim();
+
+export function periksaNamaTamu(nilai: unknown): Periksa<string> {
+  const nama = satuBaris(nilai);
+  if (!nama) return { galat: "nama_wajib" };
+  if (nama.length > BATAS.namaTamu) return { galat: "nama_terlalu_panjang" };
+  return { data: nama };
+}
+
+export function periksaPesanan(masukan: unknown): Periksa<IsiPesanan> {
+  if (typeof masukan !== "object" || masukan === null) return { galat: "data_tidak_valid" };
+  const isi = masukan as Record<string, unknown>;
+  if (!Array.isArray(isi.item)) return { galat: "data_tidak_valid" };
+  if (isi.item.length === 0) return { galat: "pesanan_kosong" };
+  if (isi.item.length > BATAS.barisPesanan) return { galat: "pesanan_terlalu_banyak" };
+
+  const item: IsiPesanan["item"] = [];
+  for (const baris of isi.item as unknown[]) {
+    if (typeof baris !== "object" || baris === null) return { galat: "data_tidak_valid" };
+    const { kode, jumlah, catatan } = baris as Record<string, unknown>;
+    if (typeof kode !== "string" || !kode || kode.includes("\u0000")) return { galat: "menu_tidak_ada" };
+    if (typeof jumlah !== "number" || !Number.isInteger(jumlah) || jumlah < 1 || jumlah > BATAS.jumlahItem) {
+      return { galat: "jumlah_tidak_valid" };
+    }
+    const catatanItem = satuBaris(catatan);
+    if (catatanItem.length > BATAS.catatanItem) return { galat: "catatan_terlalu_panjang" };
+    item.push({ kode, jumlah, catatan: catatanItem || undefined });
+  }
+
+  const catatan = satuBaris(isi.catatan);
+  if (catatan.length > BATAS.catatanPesanan) return { galat: "catatan_terlalu_panjang" };
+  return { data: { item, catatan: catatan || undefined } };
+}
 
 export const sandiSah = (nilai: unknown): nilai is string =>
   typeof nilai === "string" &&

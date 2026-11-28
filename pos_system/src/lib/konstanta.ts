@@ -45,4 +45,9 @@ export const BATAS = {
   namaMenu: 80,
   ketMenu: 300,
   harga: 2147483647,
+  namaTamu: 20,
+  catatanItem: 80,
+  catatanPesanan: 120,
+  jumlahItem: 20,
+  barisPesanan: 30,
 } as const;

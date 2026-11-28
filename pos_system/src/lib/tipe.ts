@@ -122,6 +122,96 @@ export type KodeGalat =
   | "sandi_lemah"
   | "akun_tidak_ada"
   | "admin_terakhir"
+  | "kode_tidak_dikenal"
+  | "meja_tidak_aktif"
+  | "sesi_tertutup"
+  | "sesi_penuh"
+  | "belum_gabung"
+  | "nama_dipakai"
+  | "pesanan_kosong"
+  | "pesanan_terlalu_banyak"
+  | "jumlah_tidak_valid"
+  | "catatan_terlalu_panjang"
+  | "menu_habis"
+  | "take_away_satu_pesanan"
+  | "hanya_dine_in"
+  | "sudah_dipanggil"
+  | "tagihan_kosong"
+  | "pax_tidak_valid"
+  | "pax_di_bawah_tamu"
+  | "meja_tidak_ada"
+  | "meja_sudah_aktif"
+  | "pesanan_belum_selesai"
+  | "sesi_ada_pesanan"
   | "layanan_gagal";
 
 export type Hasil = { ok: true } | { ok: false; galat: KodeGalat };
+
+// Alamat halaman pelanggan: kode meja untuk dine_in, kode sesi untuk take_away.
+export type Jalur = { jenis: JenisSesi; kode: string };
+
+export type IsiPesanan = {
+  item: { kode: string; jumlah: number; catatan?: string }[];
+  catatan?: string;
+};
+
+export type MenuPelanggan = Omit<Menu, "dihapus_pada">;
+
+export type PesananTamu = {
+  nomor: number;
+  atasNama: string;
+  milikSaya: boolean;
+  status: StatusPesanan;
+  lunas: boolean;
+  total: number;
+  catatan: string | null;
+  dibuatPada: string;
+  item: Pick<ItemPesanan, "menu_kode" | "nama_id" | "nama_en" | "harga" | "jumlah" | "catatan">[];
+};
+
+// meja terisi untuk dine_in, kodeAmbil untuk take_away.
+type Tempat = { meja: number | null; kodeAmbil: string | null };
+
+export type KeadaanPelanggan =
+  | { keadaan: "tidak_dikenal" }
+  | { keadaan: "tidak_aktif"; meja: number }
+  | { keadaan: "tertutup"; kodeAmbil: string }
+  | (Tempat & { keadaan: "belum_gabung" | "penuh"; pax: number; terisi: number; menu: MenuPelanggan[] })
+  | (Tempat & {
+      keadaan: "bergabung";
+      pax: number;
+      saya: string;
+      tamu: string[];
+      panggilan: Panggilan | null;
+      caraBayar: CaraBayar | null;
+      pesanan: PesananTamu[];
+      tagihan: number;
+      menu: MenuPelanggan[];
+    });
+
+type RingkasanPesanan = { jumlahPesanan: number; belumDiantar: number; tagihan: number };
+
+export type MejaPelayan = {
+  no: number;
+  kodeQr: string;
+  sesi:
+    | (RingkasanPesanan & {
+        pax: number;
+        tamu: string[];
+        panggilan: Panggilan | null;
+        caraBayar: CaraBayar | null;
+        dibukaPada: string;
+      })
+    | null;
+};
+
+export type BawaPulang = RingkasanPesanan & {
+  kodeQr: string;
+  kodeAmbil: string;
+  nama: string | null;
+  dibukaPada: string;
+};
+
+export type DataPelayan = { meja: MejaPelayan[]; bawaPulang: BawaPulang[] };
+
+export type HasilBawaPulang = { ok: true; kode: string } | { ok: false; galat: KodeGalat };

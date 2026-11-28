@@ -1,22 +1,37 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import HalamanSementara from "@/src/components/HalamanSementara";
+import KepalaStaf from "@/src/components/KepalaStaf";
 import { wajibStaf } from "@/src/lib/auth";
 import { NAMA_RESTO } from "@/src/lib/konstanta";
+import { daftarPelayan } from "@/src/lib/pelayan";
+import KerangkaPelayan from "./KerangkaPelayan";
+import Pelayan from "./Pelayan";
+import "./pelayan.css";
 
 export const metadata: Metadata = { title: `Pelayan | ${NAMA_RESTO}` };
 
-const JUDUL = { id: "Pelayan", en: "Waiter" };
-
 async function Isi() {
   const staf = await wajibStaf("pelayan");
-  return <HalamanSementara judul={JUDUL} nama={staf.nama} />;
+  const awal = await daftarPelayan();
+  return (
+    <>
+      <KepalaStaf nama={staf.nama} />
+      <Pelayan awal={awal} />
+    </>
+  );
 }
 
 export default function HalamanPelayan() {
   return (
-    <div className="aplikasi">
-      <Suspense fallback={<HalamanSementara judul={JUDUL} />}>
+    <div className="aplikasi pelayan">
+      <Suspense
+        fallback={
+          <>
+            <KepalaStaf />
+            <KerangkaPelayan />
+          </>
+        }
+      >
         <Isi />
       </Suspense>
     </div>

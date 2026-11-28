@@ -1,0 +1,23 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import HalamanPelanggan from "@/src/components/pelanggan/HalamanPelanggan";
+import KerangkaPelanggan from "@/src/components/pelanggan/KerangkaPelanggan";
+import { NAMA_RESTO } from "@/src/lib/konstanta";
+import { keadaanPelanggan } from "@/src/lib/pelanggan";
+import "@/src/components/pelanggan/pelanggan.css";
+
+export const metadata: Metadata = { title: `Bawa pulang | ${NAMA_RESTO}`, robots: { index: false } };
+
+async function Isi({ params }: { params: Promise<{ kode: string }> }) {
+  const { kode } = await params;
+  const awal = await keadaanPelanggan({ jenis: "take_away", kode });
+  return <HalamanPelanggan key={kode} jenis="take_away" kode={kode} awal={awal} />;
+}
+
+export default function HalamanBawaPulang({ params }: { params: Promise<{ kode: string }> }) {
+  return (
+    <Suspense fallback={<KerangkaPelanggan />}>
+      <Isi params={params} />
+    </Suspense>
+  );
+}

@@ -1,4 +1,4 @@
-import { BATAS } from "./konstanta";
+import { BATAS, MAKS_PAX } from "./konstanta";
 import type { KodeGalat, Teks } from "./tipe";
 
 export const PESAN_GALAT: Record<KodeGalat, Teks> = {
@@ -41,5 +41,47 @@ export const PESAN_GALAT: Record<KodeGalat, Teks> = {
     id: "Ini satu-satunya admin aktif. Aktifkan admin lain dulu, baru ubah peran atau status akun ini.",
     en: "This is the only active admin. Activate another admin before changing this account's role or status.",
   },
+  kode_tidak_dikenal: { id: "QR ini tidak dikenal. Scan ulang atau tanya pelayan.", en: "This QR code is not recognised. Scan again or ask a waiter." },
+  meja_tidak_aktif: {
+    id: "Meja ini belum aktif. Minta pelayan mengaktifkannya, lalu scan ulang QR.",
+    en: "This table is not active. Ask a waiter to activate it, then scan the QR again.",
+  },
+  sesi_tertutup: { id: "Pesanan untuk QR ini sudah ditutup. Tanya pelayan.", en: "Ordering for this QR code is closed. Ask a waiter." },
+  sesi_penuh: {
+    id: "Sudah penuh. Hubungi pelayan untuk menambah jumlah orang.",
+    en: "Already full. Ask a waiter to raise the party size.",
+  },
+  belum_gabung: { id: "Masukkan nama dulu untuk bergabung.", en: "Enter your name to join first." },
+  nama_dipakai: { id: "Nama itu sudah dipakai di meja ini. Pakai nama lain.", en: "That name is already taken at this table. Use another one." },
+  pesanan_kosong: { id: "Belum ada item. Tambahkan dari menu.", en: "No items yet. Add something from the menu." },
+  pesanan_terlalu_banyak: {
+    id: `Paling banyak ${BATAS.barisPesanan} baris item dalam satu pesanan.`,
+    en: `One order can hold up to ${BATAS.barisPesanan} item lines.`,
+  },
+  jumlah_tidak_valid: { id: `Jumlah tiap item 1 sampai ${BATAS.jumlahItem}.`, en: `Each item quantity must be 1 to ${BATAS.jumlahItem}.` },
+  catatan_terlalu_panjang: {
+    id: `Catatan item paling banyak ${BATAS.catatanItem} karakter, catatan pesanan ${BATAS.catatanPesanan}.`,
+    en: `Item notes can be up to ${BATAS.catatanItem} characters, order notes ${BATAS.catatanPesanan}.`,
+  },
+  menu_habis: { id: "Ada menu yang baru saja habis. Keluarkan, lalu kirim lagi.", en: "Something just sold out. Remove it, then send again." },
+  take_away_satu_pesanan: {
+    id: "QR bawa pulang hanya untuk satu pesanan. Minta QR baru untuk memesan lagi.",
+    en: "A take away QR holds one order. Ask for a new QR to order again.",
+  },
+  hanya_dine_in: { id: "Fitur ini hanya untuk makan di sini.", en: "This is only available when dining in." },
+  sudah_dipanggil: { id: "Pelayan sudah dipanggil.", en: "A waiter has already been called." },
+  tagihan_kosong: { id: "Tidak ada tagihan yang perlu dibayar.", en: "There is nothing to pay." },
+  pax_tidak_valid: { id: `Jumlah orang 1 sampai ${MAKS_PAX}.`, en: `Party size must be 1 to ${MAKS_PAX}.` },
+  pax_di_bawah_tamu: {
+    id: "Jumlah orang tidak bisa lebih kecil dari tamu yang sudah bergabung.",
+    en: "Party size cannot be lower than the guests who already joined.",
+  },
+  meja_tidak_ada: { id: "Meja ini tidak ada. Muat ulang halaman.", en: "This table does not exist. Reload the page." },
+  meja_sudah_aktif: { id: "Meja ini sudah aktif.", en: "This table is already active." },
+  pesanan_belum_selesai: {
+    id: "Belum bisa ditutup. Semua pesanan harus lunas dan sudah diantar.",
+    en: "Cannot close yet. Every order must be paid and served.",
+  },
+  sesi_ada_pesanan: { id: "Tidak bisa dibatalkan karena sudah ada pesanan.", en: "Cannot cancel because an order already exists." },
   layanan_gagal: { id: "Layanan sedang bermasalah. Coba lagi sebentar.", en: "The service is having trouble. Try again shortly." },
 };
