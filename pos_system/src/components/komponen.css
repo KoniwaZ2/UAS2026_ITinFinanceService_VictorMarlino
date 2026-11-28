@@ -136,3 +136,7 @@
 .aplikasi .status[data-status="baru"] { border-color: var(--kuning); background: var(--kuning); }
 .aplikasi .status[data-status="siap"],
 .aplikasi .status[data-status="habis"] { border-color: var(--teks); background: var(--teks); color: #fff; }
+
+/* Scan QR */
+.aplikasi button.pindaiTombol { min-height: 52px; margin-top: 12px; }
+.aplikasi .pindaiVideo { width: 100%; max-height: 55svh; aspect-ratio: 1; margin: 12px 0; border-radius: var(--radius-input); background: #000; object-fit: cover; }

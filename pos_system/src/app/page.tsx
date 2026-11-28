@@ -4,6 +4,7 @@ import { QrCodeIcon } from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
 import PilihBahasa from "@/src/components/PilihBahasa";
+import PindaiQr from "@/src/components/PindaiQr";
 import { useBahasa } from "@/src/lib/bahasa";
 import { ALAMAT, NAMA_RESTO } from "@/src/lib/konstanta";
 
@@ -34,6 +35,7 @@ export default function Beranda() {
               "The menu opens on your phone. Order from there, no app to download. If the table is not active yet, ask a waiter to activate it.",
             )}
           </p>
+          <PindaiQr />
         </section>
         <section>
           <h2>{t("Bawa pulang", "Take away")}</h2>

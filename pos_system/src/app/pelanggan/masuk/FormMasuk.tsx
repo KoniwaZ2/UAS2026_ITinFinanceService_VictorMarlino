@@ -4,6 +4,7 @@ import Link from "next/link";
 import { startTransition, useActionState, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { aman, fokusGalat, Isian, IsianSandi, Peringatan } from "@/src/components/Formulir";
 import { AkunMasuk } from "@/src/components/pelanggan/BarisAkun";
+import PindaiQr from "@/src/components/PindaiQr";
 import KirimUlang from "@/src/components/pelanggan/KirimUlang";
 import LayarAkun, { KembaliMenu, tautanAkun } from "@/src/components/pelanggan/LayarAkun";
 import { useBahasa } from "@/src/lib/bahasa";
@@ -41,6 +42,7 @@ export default function FormMasuk({ tujuan, nama }: { tujuan: string | null; nam
       <LayarAkun judul={t("Anda sudah masuk", "You are signed in")}>
         <AkunMasuk nama={nama} />
         <KembaliMenu tujuan={tujuan} utama />
+        <PindaiQr />
       </LayarAkun>
     );
   }

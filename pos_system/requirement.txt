@@ -22,6 +22,7 @@ server-only             ^0.0.1        | 0.0.1         | Mencegah modul server di
 @supabase/supabase-js   ^2.119.2      | 2.119.2       | Klien Supabase (Auth, termasuk admin dengan service role)
 @supabase/ssr           ^0.12.7       | 0.12.7        | Sesi Supabase lewat cookie di server dan proxy
 qrcode                  ^1.5.4        | 1.5.4         | Pembuat QR code meja dan bawa pulang (src/components/GambarQr.tsx), keluaran SVG
+jsqr                    ^1.4.0        | 1.4.0         | Pembaca QR dari kamera (src/components/PindaiQr.tsx), berjalan di perangkat
 
 === 3. DEVDEPENDENSI (devDependencies) ===
 
