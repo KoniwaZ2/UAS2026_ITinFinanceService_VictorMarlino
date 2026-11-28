@@ -15,6 +15,7 @@ export default function Lembar({ judul, tutup, tutupLabel, children }: Props) {
   const idJudul = useId();
   const ref = useRef<HTMLDialogElement>(null);
   const dilepas = useRef(false);
+  const tekanDiLuar = useRef(false);
 
   // Dialog harus ditutup saat halaman disembunyikan (Activity), kalau tidak halaman lain ikut terkunci.
   // close() juga mengembalikan fokus ke pemicunya.
@@ -29,11 +30,24 @@ export default function Lembar({ judul, tutup, tutupLabel, children }: Props) {
     };
   }, []);
 
+  // Latar belakang dan padding sama-sama bertarget dialog, jadi posisinya yang dibandingkan.
+  function diLuar(e: React.MouseEvent<HTMLDialogElement>) {
+    if (e.target !== e.currentTarget) return false;
+    const r = e.currentTarget.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  }
+
   return (
     <dialog
       ref={ref}
       className="lembar"
       aria-labelledby={idJudul}
+      onPointerDown={(e) => {
+        tekanDiLuar.current = diLuar(e);
+      }}
+      onClick={(e) => {
+        if (tekanDiLuar.current && diLuar(e)) tutup?.();
+      }}
       onCancel={(e) => {
         if (e.target === e.currentTarget && !tutup) e.preventDefault();
       }}
