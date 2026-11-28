@@ -10,8 +10,9 @@ import { beriTahu } from "@/src/components/Notifikasi";
 import TombolAksi from "@/src/components/TombolAksi";
 import { useBahasa } from "@/src/lib/bahasa";
 import { mengandung, rupiah } from "@/src/lib/format";
-import type { DataPelayan, KodeGalat, PesananStaf, TugasPelayan } from "@/src/lib/tipe";
-import { teksCaraBayar, teksPanggilan } from "./teks";
+import type { DataPelayan, KodeGalat, PesananStaf, SasaranSesi, TugasPelayan } from "@/src/lib/tipe";
+import { QrisPelanggan, TombolTerima } from "./BayarPelayan";
+import { pesanDiantar, teksCaraBayar, teksPanggilan } from "./teks";
 
 type Jenis = "semua" | TugasPelayan["jenis"];
 type Asal = "semua" | "meja" | "bawa";
@@ -29,9 +30,10 @@ type Props = {
   lapor: (galat: KodeGalat | null) => void;
   bukaMeja: (no: number) => void;
   bukaPesanan: (id: string) => void;
+  terima: (sasaran: SasaranSesi) => void;
 };
 
-function Kartu({ tugas: x, data, lapor, bukaMeja }: { tugas: TugasPelayan } & Pick<Props, "data" | "lapor" | "bukaMeja">) {
+function Kartu({ tugas: x, data, lapor, bukaMeja, terima }: { tugas: TugasPelayan } & Pick<Props, "data" | "lapor" | "bukaMeja" | "terima">) {
   const { bahasa, t } = useBahasa();
   const no = mejaTugas(x);
   const sesi = data.meja.find((m) => m.no === no)?.sesi;
@@ -52,7 +54,7 @@ function Kartu({ tugas: x, data, lapor, bukaMeja }: { tugas: TugasPelayan } & Pi
           aria-label={t(`Tandai diantar pesanan #${p.nomor}`, `Mark order #${p.nomor} served`)}
           aksi={() => tandaiDiantar(p.id)}
           lapor={lapor}
-          berhasil={() => beriTahu({ id: `Pesanan #${p.nomor} sudah diantar.`, en: `Order #${p.nomor} marked served.` })}
+          berhasil={({ ditutup }) => beriTahu(pesanDiantar(p, ditutup))}
           sibukTeks={t("Menyimpan...", "Saving...")}
         >
           {t("Tandai diantar", "Mark served")}
@@ -61,9 +63,34 @@ function Kartu({ tugas: x, data, lapor, bukaMeja }: { tugas: TugasPelayan } & Pi
     );
   }
 
+  if (x.jenis === "kasir") {
+    const label = `Take away ${x.kodeAmbil}`;
+    const qris = data.bawaPulang.find((b) => b.kodeQr === x.kodeQr)?.qrisMenunggu ?? null;
+    return (
+      <li>
+        <header>
+          <h2>Take away {x.kodeAmbil}</h2>
+          <span className="status" data-status="baru">{teksPanggilan(t, "bill", x.caraBayar)}</span>
+        </header>
+        {x.nama && <p>{x.nama}</p>}
+        <p>
+          {teksCaraBayar(t, x.caraBayar)}
+          <br />
+          {t("Belum dibayar", "Unpaid")} <strong>{rupiah(x.tagihan)}</strong>
+        </p>
+        {qris !== null && <QrisPelanggan jumlah={qris} sasaran={{ kodeQr: x.kodeQr }} label={label} lapor={lapor} />}
+        <TombolTerima label={label} terima={() => terima({ kodeQr: x.kodeQr })} />
+      </li>
+    );
+  }
+
   const judul = t(`Meja ${x.meja}`, `Table ${x.meja}`);
 
+  const qris = sesi?.qrisMenunggu ?? null;
+  const qrisMeja = qris !== null && x.meja !== null && <QrisPelanggan jumlah={qris} sasaran={{ meja: x.meja }} label={judul} lapor={lapor} />;
+
   if (x.jenis === "panggilan") {
+    const harusBayar = x.panggilan === "bill" && Boolean(sesi && sesi.tagihan > 0);
     return (
       <li>
         <header>
@@ -82,16 +109,21 @@ function Kartu({ tugas: x, data, lapor, bukaMeja }: { tugas: TugasPelayan } & Pi
             )}
           </p>
         )}
-        <TombolAksi
-          className="utama"
-          aria-label={t(`Sudah ditangani, meja ${x.meja}`, `Handled, table ${x.meja}`)}
-          aksi={() => tanganiPanggilan(x.meja, x.panggilan, x.caraBayar)}
-          lapor={lapor}
-          berhasil={() => beriTahu({ id: `Panggilan meja ${x.meja} ditangani.`, en: `Table ${x.meja} call handled.` })}
-          sibukTeks={t("Menyimpan...", "Saving...")}
-        >
-          {t("Sudah ditangani", "Handled")}
-        </TombolAksi>
+        {qrisMeja}
+        {harusBayar ? (
+          <TombolTerima label={judul} terima={() => terima({ meja: x.meja })} />
+        ) : (
+          <TombolAksi
+            className="utama"
+            aria-label={t(`Sudah ditangani, meja ${x.meja}`, `Handled, table ${x.meja}`)}
+            aksi={() => tanganiPanggilan(x.meja, x.panggilan, x.caraBayar)}
+            lapor={lapor}
+            berhasil={() => beriTahu({ id: `Panggilan meja ${x.meja} ditangani.`, en: `Table ${x.meja} call handled.` })}
+            sibukTeks={t("Menyimpan...", "Saving...")}
+          >
+            {t("Sudah ditangani", "Handled")}
+          </TombolAksi>
+        )}
       </li>
     );
   }
@@ -100,13 +132,15 @@ function Kartu({ tugas: x, data, lapor, bukaMeja }: { tugas: TugasPelayan } & Pi
     <li>
       <header>
         <h2>{judul}</h2>
-        <span className="status">{t("Tagihan", "Bill")}</span>
+        <span className="status" data-status="baru">{t("Tagihan", "Bill")}</span>
       </header>
       <p>
         {orang && `${orang}, `}
         {t("belum dibayar", "unpaid")} <strong>{rupiah(x.tagihan)}</strong>
       </p>
       <p>{t("Semua sudah diantar. Tanyakan bayar atau pesan lagi.", "All served. Ask: pay now or order more?")}</p>
+      {qrisMeja}
+      <TombolTerima label={judul} terima={() => terima({ meja: x.meja })} />
       <button
         type="button"
         className="garis"
@@ -121,9 +155,9 @@ function Kartu({ tugas: x, data, lapor, bukaMeja }: { tugas: TugasPelayan } & Pi
 }
 
 const kunci = (x: TugasPelayan) =>
-  x.jenis === "antar" ? `antar-${x.pesanan.id}` : x.jenis === "panggilan" ? `panggil-${x.meja}-${x.panggilan}-${x.caraBayar}` : `tanya-${x.meja}`;
+  x.jenis === "antar" ? `antar-${x.pesanan.id}` : x.jenis === "kasir" ? `kasir-${x.kodeQr}` : x.jenis === "panggilan" ? `panggil-${x.meja}-${x.panggilan}-${x.caraBayar}` : `tanya-${x.meja}`;
 
-export default function TabTugas({ data, tugas, lapor, bukaMeja, bukaPesanan }: Props) {
+export default function TabTugas({ data, tugas, lapor, bukaMeja, bukaPesanan, terima }: Props) {
   const { bahasa, t } = useBahasa();
   const [cari, setCari] = useState("");
   const [jenis, setJenis] = useState<Jenis>("semua");
@@ -132,6 +166,7 @@ export default function TabTugas({ data, tugas, lapor, bukaMeja, bukaPesanan }: 
 
   const cariTugas = (x: TugasPelayan) => {
     if (x.jenis === "antar") return cariPesanan(t, x.pesanan);
+    if (x.jenis === "kasir") return ["Take away", x.kodeAmbil, x.nama ?? ""];
     return [
       t(`Meja ${x.meja}`, `Table ${x.meja}`),
       ...(data.meja.find((m) => m.no === x.meja)?.sesi?.tamu ?? []),
@@ -161,6 +196,7 @@ export default function TabTugas({ data, tugas, lapor, bukaMeja, bukaPesanan }: 
             [
               semua,
               ["panggilan", t("Panggilan", "Calls"), hitungJenis("panggilan")],
+              ["kasir", t("Bayar di kasir", "Pay at cashier"), hitungJenis("kasir")],
               ["antar", t("Antar pesanan", "Deliveries"), hitungJenis("antar")],
               ["tanya", t("Tanya bayar atau pesan lagi", "Ask to pay or order"), hitungJenis("tanya")],
             ],
@@ -207,7 +243,7 @@ export default function TabTugas({ data, tugas, lapor, bukaMeja, bukaPesanan }: 
       ) : (
         <ul className="tugas">
           {daftar.map((x) => (
-            <Kartu key={kunci(x)} tugas={x} data={data} lapor={lapor} bukaMeja={bukaMeja} />
+            <Kartu key={kunci(x)} tugas={x} data={data} lapor={lapor} bukaMeja={bukaMeja} terima={terima} />
           ))}
         </ul>
       )}

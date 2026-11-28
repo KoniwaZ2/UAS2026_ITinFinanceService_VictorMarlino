@@ -47,6 +47,12 @@
 .aplikasi .tautanQr .aksiLembar > * { flex: 1 1 0; }
 .aplikasi .tautanQr [role="status"] { font-size: 13px; font-weight: 600; }
 
+.aplikasi .akibat { display: grid; gap: 6px; padding-left: 20px; list-style: disc; }
+
+.aplikasi .qrisPelanggan { display: grid; gap: 8px; padding: 10px 12px; border: 2px dashed var(--kontrol); border-radius: var(--radius-input); }
+.aplikasi .nilaiBayar { display: grid; justify-items: center; padding: 12px; border-radius: var(--radius-input); background: var(--kuning-muda); text-align: center; }
+.aplikasi .nilaiBayar strong { font-family: var(--font-display), system-ui, sans-serif; font-size: 2.2rem; font-weight: 800; line-height: 1.2; }
+
 @media (min-width: 701px) {
   .aplikasi .denah { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .aplikasi .denah button { min-height: 150px; font-size: 15px; }

@@ -144,11 +144,20 @@ export type KodeGalat =
   | "meja_sudah_aktif"
   | "pesanan_belum_selesai"
   | "sesi_ada_pesanan"
+  | "alasan_tidak_valid"
   | "status_pesanan_berubah"
   | "panggilan_berubah"
+  | "belum_dibayar"
+  | "pembayaran_menunggu"
+  | "jumlah_berubah"
+  | "qris_tidak_tersedia"
+  | "qris_gagal"
+  | "batal_qris_gagal"
+  | "qris_sudah_dibayar"
   | "layanan_gagal";
 
-export type Hasil = { ok: true } | { ok: false; galat: KodeGalat };
+// ditutup: sesi tertutup sendiri akibat aksi ini.
+export type Hasil = { ok: true; ditutup?: boolean } | { ok: false; galat: KodeGalat };
 
 // Alamat halaman pelanggan: kode meja untuk dine_in, kode sesi untuk take_away.
 export type Jalur = { jenis: JenisSesi; kode: string };
@@ -175,10 +184,14 @@ export type PesananTamu = {
 // meja terisi untuk dine_in, kodeAmbil untuk take_away.
 type Tempat = { meja: number | null; kodeAmbil: string | null };
 
+// qrUrl null berarti gambar QR belum bisa diambil; polling akan mencoba lagi.
+export type QrisMenunggu = { qrUrl: string | null; jumlah: number; kedaluwarsaPada: string };
+
 export type KeadaanPelanggan =
   | { keadaan: "tidak_dikenal" }
   | { keadaan: "tidak_aktif"; meja: number }
-  | { keadaan: "tertutup"; kodeAmbil: string }
+  // dibayar: HP ini tamu sesi yang ditutup setelah lunas.
+  | { keadaan: "tertutup"; dibayar: boolean }
   | (Tempat & { keadaan: "belum_gabung" | "penuh"; pax: number; terisi: number; menu: MenuPelanggan[] })
   | (Tempat & {
       keadaan: "bergabung";
@@ -189,26 +202,32 @@ export type KeadaanPelanggan =
       caraBayar: CaraBayar | null;
       pesanan: PesananTamu[];
       tagihan: number;
+      qrisTersedia: boolean;
+      qris: QrisMenunggu | null;
       menu: MenuPelanggan[];
     });
 
 type RingkasanPesanan = { jumlahPesanan: number; belumDiantar: number; tagihan: number };
 
+// qrisMenunggu berisi jumlah QRIS yang belum dibayar pelanggan.
+type KeadaanBayar = { panggilan: Panggilan | null; caraBayar: CaraBayar | null; qrisMenunggu: number | null };
+
+// Sesi yang ditagih pelayan.
+export type SasaranSesi = { meja: number } | { kodeQr: string };
+
 export type MejaPelayan = {
   no: number;
   kodeQr: string;
   sesi:
-    | (RingkasanPesanan & {
+    | (RingkasanPesanan & KeadaanBayar & {
         pax: number;
         tamu: string[];
-        panggilan: Panggilan | null;
-        caraBayar: CaraBayar | null;
         dibukaPada: string;
       })
     | null;
 };
 
-export type BawaPulang = RingkasanPesanan & {
+export type BawaPulang = RingkasanPesanan & KeadaanBayar & {
   kodeQr: string;
   kodeAmbil: string;
   nama: string | null;
@@ -223,6 +242,7 @@ export type DataPelayan = DataDapur & { meja: MejaPelayan[]; bawaPulang: BawaPul
 
 export type TugasPelayan =
   | { jenis: "panggilan"; meja: number; panggilan: Panggilan; caraBayar: CaraBayar | null }
+  | { jenis: "kasir"; meja: null; kodeQr: string; kodeAmbil: string; nama: string | null; caraBayar: CaraBayar | null; tagihan: number }
   | { jenis: "antar"; pesanan: PesananStaf }
   | { jenis: "tanya"; meja: number; tagihan: number };
 

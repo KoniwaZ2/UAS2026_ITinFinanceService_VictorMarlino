@@ -37,11 +37,10 @@ eslint-config-next      16.4.6        | 16.4.6        | Konfigurasi ESLint untuk
 
 === 4. LAYANAN EKSTERNAL ===
 
-Sudah dipakai: Supabase. Yang lain direncanakan, belum dipasang.
+Sudah dipakai: Supabase dan Midtrans (tanpa SDK). Yang lain direncanakan, belum dipasang.
 
 Supabase        PostgreSQL terkelola dan Supabase Auth (untuk semua staf)
-Midtrans        Pembayaran QRIS dan notifikasi pembayaran
-Nginx           Proxy untuk notifikasi Midtrans
+Midtrans        Pembayaran QRIS (Core API) dan notifikasi pembayaran, langsung ke Vercel tanpa Nginx
 Vercel          Deployment
 Pustaka QR      Pembuat QR code meja dan bawa pulang (belum dipilih)
 Mesin EDC       Pembayaran kartu debit/kredit, di luar aplikasi
@@ -54,6 +53,8 @@ DATABASE_URL                    Koneksi PostgreSQL (src/lib/db.ts, scripts/check
 NEXT_PUBLIC_SUPABASE_URL        URL proyek Supabase
 NEXT_PUBLIC_SUPABASE_ANON_KEY   Kunci publishable/anon
 SUPABASE_SERVICE_ROLE_KEY       Kunci secret/service_role, hanya di server
+MIDTRANS_SERVER_KEY             Server Key Midtrans, hanya di server; kosong berarti QRIS tidak tersedia
+MIDTRANS_IS_PRODUCTION          "true" untuk produksi; selain itu sandbox
 
 === 6. PERINTAH ===
 

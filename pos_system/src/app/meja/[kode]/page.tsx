@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import HalamanPelanggan from "@/src/components/pelanggan/HalamanPelanggan";
 import KerangkaPelanggan from "@/src/components/pelanggan/KerangkaPelanggan";
@@ -11,6 +12,7 @@ export const metadata: Metadata = { title: `Meja | ${NAMA_RESTO}`, robots: { ind
 async function Isi({ params }: { params: Promise<{ kode: string }> }) {
   const { kode } = await params;
   const awal = await keadaanPelanggan({ jenis: "dine_in", kode });
+  if (awal.keadaan === "tidak_dikenal" || awal.keadaan === "tertutup") notFound();
   return <HalamanPelanggan key={kode} jenis="dine_in" kode={kode} awal={awal} />;
 }
 

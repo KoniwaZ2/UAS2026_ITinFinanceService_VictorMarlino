@@ -79,14 +79,34 @@ export const PESAN_GALAT: Record<KodeGalat, Teks> = {
   meja_tidak_ada: { id: "Meja ini tidak ada. Muat ulang halaman.", en: "This table does not exist. Reload the page." },
   meja_sudah_aktif: { id: "Meja ini sudah aktif.", en: "This table is already active." },
   pesanan_belum_selesai: {
-    id: "Belum bisa ditutup. Semua pesanan harus lunas dan sudah diantar.",
-    en: "Cannot close yet. Every order must be paid and served.",
+    id: "Belum bisa ditutup. Semua pesanan harus sudah diantar.",
+    en: "Cannot close yet. Every order must be served.",
   },
   sesi_ada_pesanan: { id: "Tidak bisa dibatalkan karena sudah ada pesanan.", en: "Cannot cancel because an order already exists." },
+  alasan_tidak_valid: {
+    id: `Isi alasan ${BATAS.alasanMin} sampai ${BATAS.alasanMaks} karakter.`,
+    en: `Enter a reason of ${BATAS.alasanMin} to ${BATAS.alasanMaks} characters.`,
+  },
   status_pesanan_berubah: {
     id: "Status pesanan ini sudah berubah. Periksa daftar terbaru.",
     en: "This order's status has already changed. Check the latest list.",
   },
   panggilan_berubah: { id: "Panggilan meja ini sudah berubah. Periksa lagi.", en: "This table's call has changed. Check it again." },
+  belum_dibayar: {
+    id: "Masih ada tagihan yang belum lunas. Terima pembayarannya dulu.",
+    en: "There is still an unpaid bill. Take the payment first.",
+  },
+  pembayaran_menunggu: {
+    id: "Masih ada pembayaran QRIS yang menunggu. Selesaikan atau batalkan dulu.",
+    en: "A QRIS payment is still pending. Complete or cancel it first.",
+  },
+  jumlah_berubah: { id: "Total tagihan sudah berubah. Periksa jumlah terbaru.", en: "The total has changed. Check the new amount." },
+  qris_tidak_tersedia: { id: "QRIS sedang tidak tersedia. Bayar di kasir.", en: "QRIS is not available. Pay at the cashier." },
+  qris_gagal: { id: "QR pembayaran gagal dibuat. Coba lagi atau bayar di kasir.", en: "Could not create the payment QR. Try again or pay at the cashier." },
+  batal_qris_gagal: {
+    id: "QRIS belum bisa dibatalkan. Tunggu sebentar, lalu coba lagi.",
+    en: "The QRIS payment could not be cancelled yet. Wait a moment and try again.",
+  },
+  qris_sudah_dibayar: { id: "Pembayaran QRIS sudah masuk. Periksa tagihan terbaru.", en: "The QRIS payment has arrived. Check the latest bill." },
   layanan_gagal: { id: "Layanan sedang bermasalah. Coba lagi sebentar.", en: "The service is having trouble. Try again shortly." },
 };

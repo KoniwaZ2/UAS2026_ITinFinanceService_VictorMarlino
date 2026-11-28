@@ -20,7 +20,7 @@ export type HasilCari =
   | { status: "terbuka"; sesi: SesiTerbuka }
   | { status: "tidak_dikenal" }
   | { status: "tidak_aktif"; meja: number }
-  | { status: "tertutup"; kodeAmbil: string };
+  | { status: "tertutup" };
 
 // Nomor urut bawa pulang dihitung dari waktu dibuka; berlaku untuk kueri dengan alias sesi "s".
 export const urutanAmbil = () => sql`(
@@ -59,8 +59,7 @@ export async function cariSesi({ jenis, kode }: Jalur): Promise<HasilCari> {
     where s.jenis = 'take_away' and s.kode_qr = ${kode}
   `;
   if (!baris) return { status: "tidak_dikenal" };
-  const ambil = kodeAmbil(baris.urutan);
-  return baris.tutup ? { status: "tertutup", kodeAmbil: ambil } : terbuka(baris, null, ambil);
+  return baris.tutup ? { status: "tertutup" } : terbuka(baris, null, kodeAmbil(baris.urutan));
 }
 
 const namaCookie = (kode: string) => `tamu_${kode}`;
@@ -74,6 +73,21 @@ export async function tamuSaatIni(kode: string, sesiId: Id): Promise<Pick<Tamu, 
     select id, nama from public.tamu where token_hash = ${hashToken(token)} and sesi_id = ${sesiId}
   `;
   return tamu;
+}
+
+// Untuk HP yang cookie-nya cocok dengan sesi yang sudah ditutup. Sesi yang ditutup paksa bisa masih punya tagihan.
+export async function tamuSesiTertutup({ kode }: Jalur): Promise<{ dibayar: boolean } | undefined> {
+  const token = (await cookies()).get(namaCookie(kode))?.value;
+  if (!token) return;
+  const [sesi] = await sql<{ dibayar: boolean }[]>`
+    select exists (select 1 from public.pesanan p where p.sesi_id = s.id)
+      and not exists (select 1 from public.v_pesanan v where v.sesi_id = s.id and not v.lunas and v.total > 0) as dibayar
+    from public.tamu t
+    join public.sesi s on s.id = t.sesi_id and s.ditutup_pada is not null
+    left join public.meja m on m.no = s.meja_no
+    where t.token_hash = ${hashToken(token)} and coalesce(m.kode_qr, s.kode_qr) = ${kode}
+  `;
+  return sesi;
 }
 
 // Hanya dari server action: cookie dipasang setelah baris tamu berhasil disimpan.

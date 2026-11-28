@@ -8,11 +8,13 @@ import PitaTerputus, { useTerputus } from "@/src/components/PitaTerputus";
 import { useBahasa } from "@/src/lib/bahasa";
 import { useDataPelayan } from "@/src/lib/berkala";
 import { daftarTugas } from "@/src/lib/tugas";
-import type { DataPelayan, KodeGalat } from "@/src/lib/tipe";
+import type { DataPelayan, KodeGalat, SasaranSesi } from "@/src/lib/tipe";
+import { LembarBayar } from "./BayarPelayan";
 import LembarMeja from "./LembarMeja";
 import LembarPesanan from "./LembarPesanan";
 import TabMeja from "./TabMeja";
 import TabTugas from "./TabTugas";
+import { LembarTutupPaksa } from "./TutupPaksa";
 
 export default function Pelayan({ awal, admin }: { awal: DataPelayan; admin: boolean }) {
   const { t } = useBahasa();
@@ -22,6 +24,8 @@ export default function Pelayan({ awal, admin }: { awal: DataPelayan; admin: boo
   const [meja, setMeja] = useState<number | null>(null);
   const [rinci, setRinci] = useState<string | null>(null);
   const [galat, setGalat] = useState<KodeGalat | null>(null);
+  const [bayar, setBayar] = useState<SasaranSesi | null>(null);
+  const [paksa, setPaksa] = useState<SasaranSesi | null>(null);
 
   const tugas = daftarTugas(data);
   const mejaDipilih = data.meja.find((m) => m.no === meja);
@@ -47,10 +51,10 @@ export default function Pelayan({ awal, admin }: { awal: DataPelayan; admin: boo
 
         <section hidden={tab !== "tugas"} aria-label={t("Tugas", "Tasks")}>
           <Peringatan kode={galat} />
-          <TabTugas data={data} tugas={tugas} lapor={setGalat} bukaMeja={setMeja} bukaPesanan={setRinci} />
+          <TabTugas data={data} tugas={tugas} lapor={setGalat} bukaMeja={setMeja} bukaPesanan={setRinci} terima={setBayar} />
         </section>
         <section hidden={tab !== "meja"} aria-label={t("Meja", "Tables")}>
-          <TabMeja data={data} bukaMeja={setMeja} />
+          <TabMeja data={data} bukaMeja={setMeja} terima={setBayar} tutupPaksa={admin ? setPaksa : undefined} />
         </section>
         <section hidden={tab !== "menu"} aria-label="Menu">
           <KetersediaanMenu menu={data.menu} />
@@ -64,9 +68,23 @@ export default function Pelayan({ awal, admin }: { awal: DataPelayan; admin: boo
           meja={mejaDipilih}
           pesanan={data.pesanan.filter((p) => p.meja === mejaDipilih.no)}
           tutup={() => setMeja(null)}
+          terima={() => setBayar({ meja: mejaDipilih.no })}
+          tutupPaksa={admin ? () => setPaksa({ meja: mejaDipilih.no }) : undefined}
         />
       )}
       {pesananDirinci && <LembarPesanan pesanan={pesananDirinci} tutup={() => setRinci(null)} />}
+      {bayar && <LembarBayar data={data} sasaran={bayar} tutup={() => setBayar(null)} />}
+      {admin && paksa && (
+        <LembarTutupPaksa
+          data={data}
+          sasaran={paksa}
+          tutup={() => setPaksa(null)}
+          selesai={() => {
+            setPaksa(null);
+            setMeja(null);
+          }}
+        />
+      )}
     </>
   );
 }

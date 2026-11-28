@@ -92,11 +92,17 @@
 .aplikasi .kerangka.cari { max-width: 560px; height: 47px; }
 .aplikasi .kerangka.baris { height: 72px; border-radius: var(--radius-kartu); }
 
+/* Halaman tidak berlaku (404), tata letaknya mengikuti halaman awal */
+.aplikasi.takBerlaku .petunjuk img { width: 160px; height: 160px; margin-bottom: 20px; border-radius: var(--radius-kartu); }
+.aplikasi.takBerlaku .petunjuk p { margin-bottom: 20px; }
+
 @media (min-width: 860px) {
   .aplikasi.masuk .papan { min-height: 0; }
 }
 @media (max-width: 859px) {
-  .aplikasi.masuk .papan h1 { max-width: none; font-size: 2.25rem; }
+  .aplikasi.masuk .papan h1,
+  .aplikasi.takBerlaku .papan h1 { max-width: none; font-size: 2.25rem; }
+  .aplikasi.takBerlaku .papan { min-height: 24svh; gap: 24px; }
 }
 @media (max-width: 860px) {
   .aplikasi .kepala { position: static; }

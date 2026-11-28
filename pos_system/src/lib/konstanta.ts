@@ -50,4 +50,6 @@ export const BATAS = {
   catatanPesanan: 120,
   jumlahItem: 20,
   barisPesanan: 30,
+  alasanMin: 3,
+  alasanMaks: 120,
 } as const;

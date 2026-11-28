@@ -10,10 +10,11 @@ import Lembar from "@/src/components/Lembar";
 import { beriTahu } from "@/src/components/Notifikasi";
 import { useBahasa } from "@/src/lib/bahasa";
 import { mengandung } from "@/src/lib/format";
-import type { BawaPulang, DataPelayan, MejaPelayan } from "@/src/lib/tipe";
+import type { BawaPulang, DataPelayan, KodeGalat, MejaPelayan, SasaranSesi } from "@/src/lib/tipe";
 import { useAksi } from "@/src/lib/useAksi";
+import { QrisPelanggan, TombolTerima } from "./BayarPelayan";
 import Tautan from "./Tautan";
-import { teksPesanan, teksTagihan } from "./teks";
+import { alasanTutup, teksPanggilan, teksPesanan, teksTagihan } from "./teks";
 
 type SaringMeja = "semua" | "perhatian" | "terisi" | "kosong";
 type SaringBawa = "semua" | "belum" | "sudah";
@@ -41,14 +42,23 @@ const lolosBawa: Record<SaringBawa, (b: BawaPulang) => boolean> = {
   sudah: (b) => b.jumlahPesanan > 0,
 };
 
-const bisaDitutup = (b: BawaPulang) => b.jumlahPesanan > 0 && b.belumDiantar === 0 && b.tagihan === 0;
+const bisaDitutup = (b: BawaPulang) => b.jumlahPesanan > 0 && b.belumDiantar === 0 && b.tagihan === 0 && b.qrisMenunggu === null;
 
-export default function TabMeja({ data, bukaMeja }: { data: DataPelayan; bukaMeja: (no: number) => void }) {
+type Props = {
+  data: DataPelayan;
+  bukaMeja: (no: number) => void;
+  terima: (sasaran: SasaranSesi) => void;
+  // Hanya diisi untuk admin.
+  tutupPaksa?: (sasaran: SasaranSesi) => void;
+};
+
+export default function TabMeja({ data, bukaMeja, terima, tutupPaksa }: Props) {
   const { t } = useBahasa();
   const [cari, setCari] = useState("");
   const [saringMeja, setSaringMeja] = useState<SaringMeja>("semua");
   const [saringBawa, setSaringBawa] = useState<SaringBawa>("semua");
   const [tautan, setTautan] = useState<string | null>(null);
+  const [galatQris, setGalatQris] = useState<KodeGalat | null>(null);
   const [akhir, setAkhir] = useState<{ kodeQr: string; kodeAmbil: string; jenis: "batal" | "tutup" } | null>(null);
   const buat = useAksi();
   const selesaikan = useAksi();
@@ -176,6 +186,7 @@ export default function TabMeja({ data, bukaMeja }: { data: DataPelayan; bukaMej
             {buat.sibuk ? t("Membuat...", "Creating...") : t("Buat QR take away", "New take away QR")}
           </button>
           <Peringatan kode={buat.galat} />
+          <Peringatan kode={galatQris} />
           {bawa.length === 0 && (
             <p className="redup">
               {data.bawaPulang.length
@@ -199,6 +210,13 @@ export default function TabMeja({ data, bukaMeja }: { data: DataPelayan; bukaMej
                     );
                   })}
                   <p>{b.jumlahPesanan ? `${teksPesanan(t, b.jumlahPesanan)}. ${teksTagihan(t, b.tagihan)}.` : t("Belum memesan.", "Not ordered yet.")}</p>
+                  {b.panggilan === "bill" && b.tagihan > 0 && (
+                    <span className="status" data-status="baru">{teksPanggilan(t, b.panggilan, b.caraBayar)}</span>
+                  )}
+                  {b.qrisMenunggu !== null && (
+                    <QrisPelanggan jumlah={b.qrisMenunggu} sasaran={{ kodeQr: b.kodeQr }} label={`Take away ${b.kodeAmbil}`} lapor={setGalatQris} />
+                  )}
+                  {b.tagihan > 0 && <TombolTerima label={`Take away ${b.kodeAmbil}`} terima={() => terima({ kodeQr: b.kodeQr })} />}
                   <div className="aksiLembar">
                     <button type="button" className="garis ikon" aria-haspopup="dialog" aria-label={t(`Tautan ${b.kodeAmbil}`, `Link for ${b.kodeAmbil}`)} onClick={() => setTautan(b.kodeQr)}>
                       <LinkSimpleIcon size={18} weight="bold" aria-hidden />
@@ -215,7 +233,12 @@ export default function TabMeja({ data, bukaMeja }: { data: DataPelayan; bukaMej
                     )}
                   </div>
                   {b.jumlahPesanan > 0 && !bisaDitutup(b) && (
-                    <p className="redup">{t("Bisa ditutup setelah lunas dan diantar.", "Can close once paid and served.")}</p>
+                    <p className="redup">{t("Belum bisa ditutup", "Cannot close yet")}: {alasanTutup(t, b).join(", ")}.</p>
+                  )}
+                  {tutupPaksa && (
+                    <button type="button" className="garis" aria-haspopup="dialog" aria-label={t(`Tutup paksa ${b.kodeAmbil}`, `Force close ${b.kodeAmbil}`)} onClick={() => tutupPaksa({ kodeQr: b.kodeQr })}>
+                      {t("Tutup paksa", "Force close")}
+                    </button>
                   )}
                 </li>
               );

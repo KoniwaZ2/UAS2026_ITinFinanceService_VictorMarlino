@@ -1,5 +1,5 @@
 import { rupiah } from "@/src/lib/format";
-import type { CaraBayar, Panggilan, T } from "@/src/lib/tipe";
+import type { CaraBayar, Panggilan, PesananStaf, T, Teks } from "@/src/lib/tipe";
 
 export function teksPanggilan(t: T, panggilan: Panggilan, cara: CaraBayar | null) {
   if (panggilan === "bantuan") return t("Minta bantuan", "Needs help");
@@ -9,9 +9,29 @@ export function teksPanggilan(t: T, panggilan: Panggilan, cara: CaraBayar | null
   return t("Minta bill", "Wants the bill");
 }
 
+export function pesanDiantar({ nomor, meja, kodeAmbil }: PesananStaf, ditutup?: boolean): Teks {
+  const id = `Pesanan #${nomor} sudah diantar.`;
+  const en = `Order #${nomor} marked served.`;
+  if (!ditutup) return { id, en };
+  return {
+    id: `${id} ${meja === null ? `Take away ${kodeAmbil}` : `Meja ${meja}`} ditutup otomatis.`,
+    en: `${en} ${meja === null ? `Take away ${kodeAmbil}` : `Table ${meja}`} closed automatically.`,
+  };
+}
+
 export const teksPesanan = (t: T, jumlah: number) => t(`${jumlah} pesanan`, `${jumlah} ${jumlah === 1 ? "order" : "orders"}`);
 
 export const teksTagihan = (t: T, tagihan: number) => (tagihan > 0 ? t(`Belum dibayar ${rupiah(tagihan)}`, `${rupiah(tagihan)} unpaid`) : t("Tidak ada tagihan", "Nothing unpaid"));
+
+// Urutannya sama dengan pemeriksaan di server.
+export function alasanTutup(t: T, s: { qrisMenunggu: number | null; tagihan: number; belumDiantar: number }) {
+  return [
+    s.qrisMenunggu !== null && t(`QRIS ${rupiah(s.qrisMenunggu)} masih menunggu`, `a ${rupiah(s.qrisMenunggu)} QRIS payment is pending`),
+    s.tagihan > 0 && t(`tagihan ${rupiah(s.tagihan)} belum dibayar`, `${rupiah(s.tagihan)} is unpaid`),
+    s.belumDiantar > 0 &&
+      t(`${s.belumDiantar} pesanan belum diantar`, `${s.belumDiantar} ${s.belumDiantar === 1 ? "order is" : "orders are"} not served`),
+  ].filter((x): x is string => x !== false);
+}
 
 export function teksCaraBayar(t: T, cara: CaraBayar | null) {
   if (cara === "tunai") return t("Cara bayar dipilih: tunai", "Chosen payment: cash");

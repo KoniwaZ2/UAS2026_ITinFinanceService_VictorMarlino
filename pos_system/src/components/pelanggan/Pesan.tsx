@@ -1,7 +1,7 @@
 "use client";
 
 import { BasketIcon, BellRingingIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { kirimPesanan, panggilPelayan } from "@/src/app/meja/aksi";
 import { Peringatan } from "@/src/components/Formulir";
@@ -21,6 +21,7 @@ import KartuInfo from "./KartuInfo";
 import Keranjang, { type AksiKeranjang } from "./Keranjang";
 import LayarBayar from "./LayarBayar";
 import LayarPesanan from "./LayarPesanan";
+import { GambarHeader } from "./Merek";
 import Saring, { lolos, type Saringan, SEMUA } from "./Saring";
 import { useKeranjang } from "./useKeranjang";
 import { keLangkah, keMenu, useLangkah } from "./useLangkah";
@@ -76,12 +77,34 @@ export default function Pesan({ data, jalur }: { data: DataPesan; jalur: Jalur }
     judul.current?.focus({ preventScroll: true });
   }, [layar]);
 
+  // Pembayaran dikenali dari pesanan yang baru berubah menjadi lunas.
+  const nomorLunas = gabung ? gabung.pesanan.filter((p) => p.lunas).map((p) => p.nomor).join(",") : null;
+  const [lunasLalu, setLunasLalu] = useState(nomorLunas);
+  const [bayaran, setBayaran] = useState<{ jumlah: number } | null>(null);
+  if (lunasLalu !== nomorLunas) {
+    setLunasLalu(nomorLunas);
+    const lama = lunasLalu?.split(",");
+    const jumlah = lama ? (gabung?.pesanan.filter((p) => p.lunas && !lama.includes(String(p.nomor))).reduce((n, p) => n + p.total, 0) ?? 0) : 0;
+    if (jumlah > 0) setBayaran({ jumlah });
+  }
+
+  useEffect(() => {
+    if (!bayaran) return;
+    posisiMenu.current = 0;
+    beriTahu(
+      dinein
+        ? { id: "Pembayaran berhasil. Terima kasih.", en: "Payment successful. Thank you." }
+        : { id: "Pesanan berhasil dikirim ke dapur, mohon menunggu", en: "Order sent to the kitchen, please wait" },
+    );
+  }, [bayaran, dinein]);
+
   // Lembar tidak ikut terbawa saat tombol kembali peramban dipakai.
   const [layarLalu, setLayarLalu] = useState(layar);
   if (layarLalu !== layar) {
     setLayarLalu(layar);
     setLembar(null);
     setSunting(null);
+    setBayaran(null);
   }
 
   function buka(tujuan: "pesanan" | "bayar") {
@@ -139,7 +162,7 @@ export default function Pesan({ data, jalur }: { data: DataPesan; jalur: Jalur }
         beriTahu(
           dinein
             ? { id: "Pesanan berhasil dikirim ke dapur, mohon menunggu", en: "Order sent to the kitchen, please wait" }
-            : { id: "Pesanan tersimpan. Bayar di kasir agar dikirim ke dapur", en: "Order saved. Pay at the cashier to send it to the kitchen" },
+            : { id: "Pesanan tersimpan. Bayar agar dikirim ke dapur", en: "Order saved. Pay to send it to the kitchen" },
         );
       },
     );
@@ -197,8 +220,8 @@ export default function Pesan({ data, jalur }: { data: DataPesan; jalur: Jalur }
             {dinein
               ? t(`${porsi} porsi akan masuk dapur dan tidak bisa diubah.`, `${porsi} ${porsi === 1 ? "item" : "items"} will go to the kitchen and cannot be changed.`)
               : t(
-                  `${porsi} porsi akan disimpan dan tidak bisa diubah. Pesanan masuk dapur setelah dibayar di kasir.`,
-                  `${porsi} ${porsi === 1 ? "item" : "items"} will be saved and cannot be changed. The order reaches the kitchen after you pay at the cashier.`,
+                  `${porsi} porsi akan disimpan dan tidak bisa diubah. Pesanan masuk dapur setelah lunas.`,
+                  `${porsi} ${porsi === 1 ? "item" : "items"} will be saved and cannot be changed. The order reaches the kitchen once it is paid.`,
                 )}
           </p>
           <p className="totalLembar"><span>Total</span><strong>{rupiah(total)}</strong></p>
@@ -234,7 +257,7 @@ export default function Pesan({ data, jalur }: { data: DataPesan; jalur: Jalur }
     );
   }
 
-  if (gabung && layar === "bayar") return <LayarBayar data={gabung} jalur={jalur} judul={judul} />;
+  if (gabung && layar === "bayar") return <LayarBayar data={gabung} jalur={jalur} judul={judul} berhasil={bayaran} />;
 
   const pesananBawa = takBisaPesan ? gabung?.pesanan[0] : undefined;
 
@@ -243,8 +266,9 @@ export default function Pesan({ data, jalur }: { data: DataPesan; jalur: Jalur }
       <div className="kolom layarMenu" data-melayang={porsi > 0} data-panel={Boolean(gabung)}>
         <div className="badanMenu">
           <div className="spandukMenu">
-            <PilihBahasa ringkas />
+            <GambarHeader />
             <div className="deret">
+              <PilihBahasa ringkas />
               <button type="button" className="garis ikon tombolCari" aria-label={t("Cari menu", "Search the menu")} onClick={keCari}>
                 <MagnifyingGlassIcon size={20} weight="bold" aria-hidden />
               </button>
@@ -277,11 +301,18 @@ export default function Pesan({ data, jalur }: { data: DataPesan; jalur: Jalur }
                 {pesananBawa.lunas
                   ? t("Sudah lunas. Tunggu pesanan Anda dipanggil.", "Paid. Wait for your order to be called.")
                   : t(
-                      `Bayar ${rupiah(gabung!.tagihan)} di kasir agar pesanan dikirim ke dapur.`,
-                      `Pay ${rupiah(gabung!.tagihan)} at the cashier to send your order to the kitchen.`,
+                      `Bayar ${rupiah(gabung!.tagihan)} agar pesanan dikirim ke dapur.`,
+                      `Pay ${rupiah(gabung!.tagihan)} to send your order to the kitchen.`,
                     )}
               </p>
-              <button type="button" className="garis" onClick={() => buka("pesanan")}>{t("Lihat pesanan", "View order")}</button>
+              <div className="aksiKode">
+                {!pesananBawa.lunas && (
+                  <button type="button" className="utama" onClick={() => buka("bayar")}>
+                    {gabung!.qris ? t("Lihat QR pembayaran", "View payment QR") : t("Bayar sekarang", "Pay now")}
+                  </button>
+                )}
+                <button type="button" className="garis" onClick={() => buka("pesanan")}>{t("Lihat pesanan", "View order")}</button>
+              </div>
             </div>
           ) : (
             <p className="nomorMeja">

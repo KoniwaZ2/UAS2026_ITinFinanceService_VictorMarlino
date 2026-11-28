@@ -9,16 +9,17 @@ import Lembar from "@/src/components/Lembar";
 import { beriTahu } from "@/src/components/Notifikasi";
 import TombolAksi from "@/src/components/TombolAksi";
 import { useBahasa } from "@/src/lib/bahasa";
-import { rupiah } from "@/src/lib/format";
 import { MAKS_PAX } from "@/src/lib/konstanta";
 import type { KodeGalat, MejaPelayan, PesananStaf } from "@/src/lib/tipe";
 import { useAksi } from "@/src/lib/useAksi";
+import { QrisPelanggan, TombolTerima } from "./BayarPelayan";
 import Tautan from "./Tautan";
-import { teksCaraBayar, teksPanggilan, teksTagihan } from "./teks";
+import { alasanTutup, pesanDiantar, teksCaraBayar, teksPanggilan, teksTagihan } from "./teks";
 
-type Props = { meja: MejaPelayan; pesanan: PesananStaf[]; tutup: () => void };
+// tutupPaksa hanya diisi untuk admin.
+type Props = { meja: MejaPelayan; pesanan: PesananStaf[]; tutup: () => void; terima: () => void; tutupPaksa?: () => void };
 
-export default function LembarMeja({ meja, pesanan, tutup }: Props) {
+export default function LembarMeja({ meja, pesanan, tutup, terima, tutupPaksa }: Props) {
   const { bahasa, t } = useBahasa();
   const [galatTugas, setGalatTugas] = useState<KodeGalat | null>(null);
   const [paxBaru, setPaxBaru] = useState(1);
@@ -28,15 +29,9 @@ export default function LembarMeja({ meja, pesanan, tutup }: Props) {
   const orang = t("jumlah orang", "party size");
   const siap = pesanan.find((p) => p.status === "siap");
 
-  const alasan = sesi
-    ? [
-        sesi.tagihan > 0 && t(`tagihan ${rupiah(sesi.tagihan)} belum dibayar`, `${rupiah(sesi.tagihan)} is unpaid`),
-        sesi.belumDiantar > 0 &&
-          t(`${sesi.belumDiantar} pesanan belum diantar`, `${sesi.belumDiantar} ${sesi.belumDiantar === 1 ? "order is" : "orders are"} not served`),
-      ]
-        .filter(Boolean)
-        .join(t(" dan ", " and "))
-    : "";
+  const alasan = sesi ? alasanTutup(t, sesi) : [];
+  const harusBayar = sesi?.panggilan === "bill" && sesi.tagihan > 0;
+  const namaMeja = t(`Meja ${no}`, `Table ${no}`);
 
   const akhiri = () =>
     jalankan(
@@ -94,15 +89,29 @@ export default function LembarMeja({ meja, pesanan, tutup }: Props) {
                 <h3>{t("Panggilan", "Call")}</h3>
                 <p className="status" data-status="baru">{teksPanggilan(t, sesi.panggilan, sesi.caraBayar)}</p>
                 {sesi.panggilan === "bill" && <p>{teksCaraBayar(t, sesi.caraBayar)}</p>}
-                <TombolAksi
-                  className="utama"
-                  aksi={() => tanganiPanggilan(no, sesi.panggilan!, sesi.caraBayar)}
-                  lapor={setGalatTugas}
-                  berhasil={() => beriTahu({ id: `Panggilan meja ${no} ditangani.`, en: `Table ${no} call handled.` })}
-                  sibukTeks={t("Menyimpan...", "Saving...")}
-                >
-                  {t("Sudah ditangani", "Handled")}
-                </TombolAksi>
+                {harusBayar ? (
+                  <p>{t("Panggilan selesai setelah pembayaran diterima.", "The call clears once the payment is taken.")}</p>
+                ) : (
+                  <TombolAksi
+                    className="utama"
+                    aksi={() => tanganiPanggilan(no, sesi.panggilan!, sesi.caraBayar)}
+                    lapor={setGalatTugas}
+                    berhasil={() => beriTahu({ id: `Panggilan meja ${no} ditangani.`, en: `Table ${no} call handled.` })}
+                    sibukTeks={t("Menyimpan...", "Saving...")}
+                  >
+                    {t("Sudah ditangani", "Handled")}
+                  </TombolAksi>
+                )}
+              </section>
+            )}
+            {(sesi.jumlahPesanan > 0 || sesi.qrisMenunggu !== null) && (
+              <section className="bagianMeja">
+                <h3>{t("Pembayaran", "Payment")}</h3>
+                <p><strong>{teksTagihan(t, sesi.tagihan)}</strong></p>
+                {sesi.qrisMenunggu !== null && <QrisPelanggan jumlah={sesi.qrisMenunggu} sasaran={{ meja: no }} label={namaMeja} lapor={setGalatTugas} />}
+                {sesi.tagihan > 0 && (
+                  <TombolTerima utama={harusBayar || (!sesi.panggilan && !siap)} label={namaMeja} terima={terima} />
+                )}
               </section>
             )}
             <section className="bagianMeja">
@@ -123,7 +132,7 @@ export default function LembarMeja({ meja, pesanan, tutup }: Props) {
                           aria-label={t(`Tandai diantar pesanan #${p.nomor}`, `Mark order #${p.nomor} served`)}
                           aksi={() => tandaiDiantar(p.id)}
                           lapor={setGalatTugas}
-                          berhasil={() => beriTahu({ id: `Pesanan #${p.nomor} sudah diantar.`, en: `Order #${p.nomor} marked served.` })}
+                          berhasil={({ ditutup }) => beriTahu(pesanDiantar(p, ditutup))}
                           sibukTeks={t("Menyimpan...", "Saving...")}
                         >
                           {t("Tandai diantar", "Mark served")}
@@ -138,7 +147,6 @@ export default function LembarMeja({ meja, pesanan, tutup }: Props) {
               {sesi.jumlahPesanan > 0 && sesi.belumDiantar === 0 && (
                 <p>{t("Semua sudah diantar. Tanyakan bayar atau pesan lagi.", "All served. Ask: pay now or order more?")}</p>
               )}
-              {sesi.jumlahPesanan > 0 && <p><strong>{teksTagihan(t, sesi.tagihan)}</strong></p>}
             </section>
             <section className="bagianMeja">
               <Tautan key={meja.kodeQr} jalan={`/meja/${meja.kodeQr}`} />
@@ -147,9 +155,9 @@ export default function LembarMeja({ meja, pesanan, tutup }: Props) {
               <button
                 type="button"
                 className="garis"
-                disabled={sibuk || alasan !== ""}
+                disabled={sibuk || alasan.length > 0}
                 aria-haspopup="dialog"
-                aria-describedby={alasan ? "alasanTutup" : undefined}
+                aria-describedby={alasan.length ? "alasanTutup" : undefined}
                 onClick={() => {
                   setGalat(null);
                   setYakin(true);
@@ -157,7 +165,14 @@ export default function LembarMeja({ meja, pesanan, tutup }: Props) {
               >
                 {t("Tutup meja", "Close table")}
               </button>
-              {alasan && <p id="alasanTutup" className="redup">{t(`Belum bisa ditutup: ${alasan}.`, `Cannot close yet: ${alasan}.`)}</p>}
+              {alasan.length > 0 && (
+                <p id="alasanTutup" className="redup">{t("Belum bisa ditutup", "Cannot close yet")}: {alasan.join(", ")}.</p>
+              )}
+              {tutupPaksa && (
+                <button type="button" className="garis" disabled={sibuk} aria-haspopup="dialog" onClick={tutupPaksa}>
+                  {t("Tutup paksa", "Force close")}
+                </button>
+              )}
             </section>
           </>
         )}

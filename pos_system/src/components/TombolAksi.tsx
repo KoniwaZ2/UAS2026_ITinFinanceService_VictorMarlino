@@ -8,7 +8,7 @@ type Props = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onClick" | "ty
   aksi: () => Promise<Hasil>;
   // Galat dilaporkan ke induk karena kartu bisa sudah hilang saat data diperbarui.
   lapor: (galat: KodeGalat | null) => void;
-  berhasil?: () => void;
+  berhasil?: (hasil: Extract<Hasil, { ok: true }>) => void;
   sibukTeks: string;
 };
 

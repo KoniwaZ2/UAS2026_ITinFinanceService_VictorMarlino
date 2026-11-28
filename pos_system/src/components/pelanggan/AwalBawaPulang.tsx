@@ -1,6 +1,5 @@
 "use client";
 
-import { ForkKnifeIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import Lembar from "@/src/components/Lembar";
 import PilihBahasa from "@/src/components/PilihBahasa";
@@ -9,6 +8,7 @@ import { ALAMAT, NAMA_RESTO } from "@/src/lib/konstanta";
 import type { Jalur } from "@/src/lib/tipe";
 import type { DataPesan } from "./bersama";
 import FormGabung from "./FormGabung";
+import { GambarHeader, LogoResto } from "./Merek";
 
 export default function AwalBawaPulang({ data, jalur }: { data: DataPesan; jalur: Jalur }) {
   const { t } = useBahasa();
@@ -18,14 +18,13 @@ export default function AwalBawaPulang({ data, jalur }: { data: DataPesan; jalur
     <main id="isi" className="kolom awal">
       <div className="spanduk">
         <PilihBahasa ringkas />
+        <GambarHeader />
         <h1>{NAMA_RESTO}</h1>
         <p className="alamatPanel">{ALAMAT}</p>
       </div>
       <div className="isiAwal">
         <div className="kartuResto">
-          <span className="foto">
-            <ForkKnifeIcon size={28} aria-hidden />
-          </span>
+          <LogoResto />
           <div>
             <strong>{NAMA_RESTO}</strong>
             <small>{ALAMAT}</small>

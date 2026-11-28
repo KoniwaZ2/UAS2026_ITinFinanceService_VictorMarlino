@@ -9,7 +9,12 @@ export async function GET(_permintaan: Request, { params }: { params: Promise<{ 
   if (!jalurSah(jalur)) return new Response(null, { status: 404 });
 
   try {
-    return Response.json(await keadaanPelanggan(jalur), { headers: { "Cache-Control": "private, no-store" } });
+    let isi = await keadaanPelanggan(jalur);
+    // Cek status QRIS di dalamnya bisa menutup sesi. Dibaca ulang agar HP tidak sempat kembali ke menu.
+    if (isi.keadaan === "bergabung" && isi.pesanan.length && isi.pesanan.every((p) => p.lunas && p.status === "diantar")) {
+      isi = await keadaanPelanggan(jalur);
+    }
+    return Response.json(isi, { headers: { "Cache-Control": "private, no-store" } });
   } catch (e) {
     unstable_rethrow(e);
     catatGalat("api/pelanggan", e);

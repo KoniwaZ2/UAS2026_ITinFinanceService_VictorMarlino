@@ -2,7 +2,9 @@ import "server-only";
 import { cookies } from "next/headers";
 import { sql } from "./db";
 import { menuAktif } from "./menu";
-import { cariSesi, tamuSaatIni } from "./tamu";
+import { qrisTersedia } from "./midtrans";
+import { sinkronQris } from "./pembayaran";
+import { cariSesi, tamuSaatIni, tamuSesiTertutup } from "./tamu";
 import type { Id, Jalur, KeadaanPelanggan, PesananTamu } from "./tipe";
 import { jalurSah } from "./validasi";
 
@@ -42,8 +44,12 @@ export async function keadaanPelanggan(jalur: Jalur): Promise<KeadaanPelanggan> 
 
   const cari = await cariSesi(jalur);
   if (cari.status === "tidak_dikenal") return { keadaan: "tidak_dikenal" };
-  if (cari.status === "tidak_aktif") return { keadaan: "tidak_aktif", meja: cari.meja };
-  if (cari.status === "tertutup") return { keadaan: "tertutup", kodeAmbil: cari.kodeAmbil };
+  if (cari.status !== "terbuka") {
+    const lama = await tamuSesiTertutup(jalur);
+    // Meja kosong: hanya tamu lama yang dianggap tertutup, tamu baru diminta menunggu meja diaktifkan.
+    if (cari.status === "tertutup" || lama) return { keadaan: "tertutup", dibayar: lama?.dibayar ?? false };
+    return { keadaan: "tidak_aktif", meja: cari.meja };
+  }
 
   const { id, meja, kodeAmbil, pax, panggilan, caraBayar } = cari.sesi;
   const [saya, tamu, menu] = await Promise.all([
@@ -63,6 +69,8 @@ export async function keadaanPelanggan(jalur: Jalur): Promise<KeadaanPelanggan> 
     };
   }
 
+  // Didahulukan agar pembayaran yang baru lunas langsung terlihat di daftar pesanan.
+  const qris = await sinkronQris(id);
   const pesanan = await pesananSesi(id, saya.id);
   return {
     keadaan: "bergabung",
@@ -75,6 +83,8 @@ export async function keadaanPelanggan(jalur: Jalur): Promise<KeadaanPelanggan> 
     caraBayar,
     pesanan,
     tagihan: pesanan.reduce((n, p) => (p.lunas ? n : n + p.total), 0),
+    qrisTersedia: qrisTersedia(),
+    qris,
     menu,
   };
 }

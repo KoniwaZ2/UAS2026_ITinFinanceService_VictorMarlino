@@ -10,14 +10,14 @@ export function useAksi() {
   const [galat, setGalat] = useState<KodeGalat | null>(null);
   const terkunci = useRef(false);
 
-  function jalankan(aksi: () => Promise<Hasil>, berhasil?: () => void) {
+  function jalankan(aksi: () => Promise<Hasil>, berhasil?: (hasil: Extract<Hasil, { ok: true }>) => void) {
     if (terkunci.current) return;
     terkunci.current = true;
     setGalat(null);
     mulai(async () => {
       try {
         const hasil = await aman(aksi);
-        if (hasil.ok) berhasil?.();
+        if (hasil.ok) berhasil?.(hasil);
         else setGalat(hasil.galat);
       } finally {
         terkunci.current = false;

@@ -1,6 +1,6 @@
 "use client";
 
-import { ForkKnifeIcon, UsersIcon } from "@phosphor-icons/react";
+import { CallBellIcon, ForkKnifeIcon, UsersIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useBahasa } from "@/src/lib/bahasa";
@@ -11,6 +11,7 @@ export default function MenuAdmin() {
   const daftar = [
     ["/admin/menu", "Menu", ForkKnifeIcon],
     ["/admin/akun", t("Akun", "Accounts"), UsersIcon],
+    ["/pelayan", t("Halaman pelayan", "Waiter page"), CallBellIcon],
   ] as const;
 
   return (

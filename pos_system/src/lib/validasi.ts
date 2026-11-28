@@ -33,6 +33,12 @@ export function periksaNamaTamu(nilai: unknown): Periksa<string> {
   return { data: nama };
 }
 
+export function periksaAlasan(nilai: unknown): Periksa<string> {
+  const alasan = satuBaris(nilai);
+  if (alasan.length < BATAS.alasanMin || alasan.length > BATAS.alasanMaks) return { galat: "alasan_tidak_valid" };
+  return { data: alasan };
+}
+
 export function periksaPesanan(masukan: unknown): Periksa<IsiPesanan> {
   if (typeof masukan !== "object" || masukan === null) return { galat: "data_tidak_valid" };
   const isi = masukan as Record<string, unknown>;

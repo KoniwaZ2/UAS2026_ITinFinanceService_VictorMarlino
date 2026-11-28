@@ -5,6 +5,7 @@ import { rupiah } from "@/src/lib/format";
 import { ALAMAT, NAMA_RESTO } from "@/src/lib/konstanta";
 import type { JenisSesi } from "@/src/lib/tipe";
 import type { DataPesan } from "./bersama";
+import { LogoResto } from "./Merek";
 
 export default function KartuInfo({ data, jenis, bukaPesanan }: { data: DataPesan; jenis: JenisSesi; bukaPesanan: () => void }) {
   const { t } = useBahasa();
@@ -16,8 +17,11 @@ export default function KartuInfo({ data, jenis, bukaPesanan }: { data: DataPesa
   return (
     <div className="info">
       <div className="infoJudul">
-        <h1>{NAMA_RESTO}</h1>
-        <small>{ALAMAT}</small>
+        <LogoResto />
+        <div>
+          <h1>{NAMA_RESTO}</h1>
+          <small>{ALAMAT}</small>
+        </div>
       </div>
       <div className="statistik">
         <p>

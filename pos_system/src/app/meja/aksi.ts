@@ -4,6 +4,7 @@
 import { refresh } from "next/cache";
 import { sql } from "@/src/lib/db";
 import { BERHASIL, catatGalat, gagal } from "@/src/lib/galat";
+import { batalkanQrisSesi, mulaiQrisSesi } from "@/src/lib/pembayaran";
 import { cariSesi, daftarkanTamu, type HasilCari, type SesiTerbuka, tamuSaatIni } from "@/src/lib/tamu";
 import type { CaraBayar, Hasil, IsiPesanan, Jalur, KodeGalat, Menu, Panggilan, Tamu } from "@/src/lib/tipe";
 import { jalurSah, periksaNamaTamu, periksaPesanan } from "@/src/lib/validasi";
@@ -25,7 +26,14 @@ function kodeGalat(konteks: string, e: unknown): KodeGalat {
   return "layanan_gagal";
 }
 
-// Penolakan ikut menyegarkan halaman agar menu habis atau sesi tertutup langsung terlihat.
+const masihBuka = (jalur: Jalur) =>
+  cariSesi(jalur).then(
+    (cari) => cari.status === "terbuka",
+    () => false,
+  );
+
+// Penolakan ikut menyegarkan halaman agar menu habis langsung terlihat. Setelah sesi tutup tidak disegarkan:
+// render ulang akan 404 dan menimpa ucapan terima kasih; perubahan itu diambil oleh polling.
 async function padaSesi(konteks: string, jalur: Jalur, jalankan: (sesi: SesiTerbuka) => Promise<Hasil>): Promise<Hasil> {
   if (!jalurSah(jalur)) return gagal("kode_tidak_dikenal");
   let hasil: Hasil;
@@ -35,7 +43,7 @@ async function padaSesi(konteks: string, jalur: Jalur, jalankan: (sesi: SesiTerb
   } catch (e) {
     hasil = gagal(kodeGalat(konteks, e));
   }
-  if (hasil.ok || hasil.galat !== "layanan_gagal") refresh();
+  if ((hasil.ok || hasil.galat !== "layanan_gagal") && (await masihBuka(jalur))) refresh();
   return hasil;
 }
 
@@ -114,20 +122,42 @@ export async function panggilPelayan(jalur: Jalur, alasan: Panggilan): Promise<H
 }
 
 // Bayar di kasir menimpa panggilan lain karena sekaligus meminta pelayan datang.
+// QRIS yang masih menunggu dibatalkan dulu agar tidak terbayar dua kali.
 export async function bayarDiKasir(jalur: Jalur, cara: CaraBayar): Promise<Hasil> {
   if (!CARA_BAYAR.includes(cara)) return gagal("data_tidak_valid");
 
   return sebagaiTamu("bayarDiKasir", jalur, async (sesi) => {
-    if (sesi.meja === null) return gagal("hanya_dine_in");
-    const [tagihan] = await sql`
-      select 1 from public.v_pesanan where sesi_id = ${sesi.id} and not lunas and total > 0 limit 1
-    `;
-    if (!tagihan) return gagal("tagihan_kosong");
+    const batal = await batalkanQrisSesi(sesi.id);
+    if (!batal.ok) return batal;
 
-    const { count } = await sql`
-      update public.sesi set panggilan = 'bill', cara_bayar = ${cara}
-      where id = ${sesi.id} and ditutup_pada is null
-    `;
-    return count ? BERHASIL : gagal("sesi_tertutup");
+    return sql.begin(async (tx): Promise<Hasil> => {
+      // Kunci sesi agar tagihan tidak dilunasi di antara pemeriksaan dan panggilan.
+      const [buka] = await tx`
+        select 1 from public.sesi where id = ${sesi.id} and ditutup_pada is null for no key update
+      `;
+      if (!buka) return gagal("sesi_tertutup");
+      const [tagihan] = await tx`
+        select 1 from public.v_pesanan where sesi_id = ${sesi.id} and not lunas and total > 0 limit 1
+      `;
+      if (!tagihan) return gagal("tagihan_kosong");
+
+      await tx`update public.sesi set panggilan = 'bill', cara_bayar = ${cara} where id = ${sesi.id}`;
+      return BERHASIL;
+    });
   });
+}
+
+export async function mulaiQris(jalur: Jalur): Promise<Hasil> {
+  return sebagaiTamu("mulaiQris", jalur, async (sesi) => {
+    const hasil = await mulaiQrisSesi(sesi.id);
+    // Pelanggan beralih ke QRIS, jadi pelayan tidak perlu datang untuk menagih.
+    if (hasil.ok) {
+      await sql`update public.sesi set panggilan = null, cara_bayar = null where id = ${sesi.id} and panggilan = 'bill'`;
+    }
+    return hasil;
+  });
+}
+
+export async function batalkanQris(jalur: Jalur): Promise<Hasil> {
+  return sebagaiTamu("batalkanQris", jalur, (sesi) => batalkanQrisSesi(sesi.id));
 }

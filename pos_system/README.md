@@ -17,7 +17,11 @@ Butuh Node.js 22 atau lebih baru, npm, dan proyek Supabase.
    NEXT_PUBLIC_SUPABASE_URL=
    NEXT_PUBLIC_SUPABASE_ANON_KEY=
    SUPABASE_SERVICE_ROLE_KEY=
+   MIDTRANS_SERVER_KEY=
+   MIDTRANS_IS_PRODUCTION=false
    ```
+
+   QRIS memakai Server Key Midtrans. Bila `MIDTRANS_SERVER_KEY` kosong, QRIS tidak tersedia dan pembayaran hanya di kasir. `MIDTRANS_IS_PRODUCTION=true` hanya untuk key produksi; selain itu dipakai sandbox.
 
    Siapkan Supabase (sekali saja):
 
@@ -45,3 +49,5 @@ Untuk produksi:
 npm run build
 npm run start
 ```
+
+Di Vercel, isi variabel yang sama, lalu atur Payment Notification URL di dashboard Midtrans ke `https://<domain>/api/midtrans/notifikasi`. Di localhost notifikasi tidak bisa masuk; status QRIS dicek dari halaman pelanggan selama pembayaran menunggu.
