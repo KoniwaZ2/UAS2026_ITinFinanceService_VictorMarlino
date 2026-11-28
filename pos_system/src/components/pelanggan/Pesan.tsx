@@ -15,6 +15,7 @@ import { BATAS } from "@/src/lib/konstanta";
 import { PESAN_GALAT } from "@/src/lib/pesanGalat";
 import type { Jalur, MenuPelanggan, Panggilan } from "@/src/lib/tipe";
 import { useAksi } from "@/src/lib/useAksi";
+import BarisAkun from "./BarisAkun";
 import { type DataPesan, type Isi, namaMenu, porsiDari, totalDari } from "./bersama";
 import DaftarMenu from "./DaftarMenu";
 import FormGabung from "./FormGabung";
@@ -33,7 +34,7 @@ const PANGGILAN: Record<Panggilan, [id: string, en: string]> = {
   bill: ["Minta bill", "Ask for the bill"],
 };
 
-export default function Pesan({ data, jalur }: { data: DataPesan; jalur: Jalur }) {
+export default function Pesan({ data, jalur, namaAkun }: { data: DataPesan; jalur: Jalur; namaAkun: string | null }) {
   const { bahasa, t } = useBahasa();
   const { keranjang, catatan, setKeranjang, setCatatan } = useKeranjang(
     `keranjang:${jalur.jenis}:${jalur.kode}`,
@@ -326,6 +327,8 @@ export default function Pesan({ data, jalur }: { data: DataPesan; jalur: Jalur }
             </p>
           )}
 
+          <BarisAkun jalur={jalur} nama={namaAkun} />
+
           <div className="tataMenu">
             <div className="lengket" data-cari={bukaCari || cari !== ""}>
               <div className="barisCari">
@@ -430,7 +433,7 @@ export default function Pesan({ data, jalur }: { data: DataPesan; jalur: Jalur }
               )}
             </p>
           ) : (
-            <FormGabung jalur={jalur} pax={data.pax} />
+            <FormGabung jalur={jalur} pax={data.pax} namaAkun={namaAkun} />
           )}
           <PilihBahasa />
         </Lembar>

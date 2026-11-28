@@ -1,14 +1,15 @@
 import "server-only";
-import { createServerClient } from "@supabase/ssr";
+import { type CookieOptionsWithName, createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { envSupabase, OPSI_COOKIE } from "./supabaseEnv";
+import { envSupabase, OPSI_COOKIE, OPSI_COOKIE_PELANGGAN } from "./supabaseEnv";
 
-export async function klienServer() {
+export async function klienServer(cookieOptions: CookieOptionsWithName = OPSI_COOKIE) {
   const toples = await cookies();
   const { url, kunciAnon } = envSupabase();
 
   return createServerClient(url, kunciAnon, {
-    cookieOptions: OPSI_COOKIE,
+    cookieOptions,
     cookies: {
       getAll: () => toples.getAll(),
       setAll: (daftar) => {
@@ -20,4 +21,12 @@ export async function klienServer() {
       },
     },
   });
+}
+
+export const klienPelanggan = () => klienServer(OPSI_COOKIE_PELANGGAN);
+
+// Untuk mendaftar dan meminta email: tidak menulis cookie apa pun.
+export function klienTanpaSesi() {
+  const { url, kunciAnon } = envSupabase();
+  return createClient(url, kunciAnon, { auth: { persistSession: false, autoRefreshToken: false } });
 }

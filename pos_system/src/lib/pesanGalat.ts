@@ -118,5 +118,35 @@ export const PESAN_GALAT: Record<KodeGalat, Teks> = {
     en: "The QRIS payment could not be cancelled yet. Wait a moment and try again.",
   },
   qris_sudah_dibayar: { id: "Pembayaran QRIS sudah masuk. Periksa tagihan terbaru.", en: "The QRIS payment has arrived. Check the latest bill." },
+  email_tidak_valid: { id: "Isi alamat email yang benar.", en: "Enter a valid email address." },
+  email_staf: { id: "Email ini khusus staf. Pakai email pribadi.", en: "This email is for staff only. Use your own email." },
+  telepon_tidak_valid: {
+    id: "Isi nomor HP 8 sampai 15 angka. Contoh: 081234567890.",
+    en: "Enter a phone number of 8 to 15 digits. Example: 081234567890.",
+  },
+  sandi_tidak_sama: { id: "Kedua sandi belum sama.", en: "The two passwords do not match." },
+  sandi_sama: { id: "Pakai sandi yang berbeda dari sandi lama.", en: "Use a password different from your old one." },
+  isian_pelanggan_kosong: { id: "Isi email yang benar dan sandi.", en: "Enter a valid email and your password." },
+  masuk_pelanggan_gagal: { id: "Email atau sandi tidak cocok.", en: "Email or password did not match." },
+  email_belum_diverifikasi: {
+    id: "Email belum diverifikasi. Buka tautan di email Anda, lalu masuk lagi.",
+    en: "Your email is not verified yet. Open the link we emailed you, then sign in again.",
+  },
+  pendaftaran_ditutup: {
+    id: "Pendaftaran sedang ditutup. Anda tetap bisa memesan tanpa akun.",
+    en: "Registration is closed for now. You can still order without an account.",
+  },
+  kunci_belum_siap: {
+    id: "Pendaftaran belum bisa dipakai karena kunci enkripsi server (KUNCI_ENKRIPSI) belum diatur dengan benar. Anda tetap bisa memesan tanpa akun.",
+    en: "Registration is unavailable because the server encryption key (KUNCI_ENKRIPSI) is not set up correctly. You can still order without an account.",
+  },
+  tautan_tidak_berlaku: {
+    id: "Tautan ini sudah tidak berlaku. Bila email sudah terverifikasi, langsung masuk. Untuk sandi, minta tautan baru.",
+    en: "This link is no longer valid. If your email is already verified, just sign in. For passwords, request a new link.",
+  },
+  akun_belum_masuk: {
+    id: "Anda sudah keluar dari akun. Masuk lagi atau ketik nama untuk bergabung.",
+    en: "You are signed out. Sign in again or type a name to join.",
+  },
   layanan_gagal: { id: "Layanan sedang bermasalah. Coba lagi sebentar.", en: "The service is having trouble. Try again shortly." },
 };

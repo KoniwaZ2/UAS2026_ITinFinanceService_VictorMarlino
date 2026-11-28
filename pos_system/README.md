@@ -24,7 +24,8 @@ Buat berkas `.env.local` di folder `pos_system/`. Berkas ini diabaikan Git (`.en
 | `DATABASE_URL` | `src/lib/db.ts`, `scripts/check-db.mjs` | String koneksi PostgreSQL dari Supabase. Wajib. Koneksi memakai SSL. |
 | `NEXT_PUBLIC_SUPABASE_URL` | `src/lib/supabaseEnv.ts` | URL proyek Supabase. Wajib. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `src/lib/supabaseEnv.ts` | Kunci anon (publishable). Wajib. |
-| `SUPABASE_SERVICE_ROLE_KEY` | `src/lib/supabaseAdmin.ts` | Kunci service role, hanya di server. Wajib untuk membuat dan mengubah akun staf di `/admin/akun` serta mengunggah foto menu di `/admin/menu`. |
+| `SUPABASE_SERVICE_ROLE_KEY` | `src/lib/supabaseAdmin.ts` | Kunci service role, hanya di server. Wajib untuk membuat dan mengubah akun staf di `/admin/akun`, mengunggah foto menu di `/admin/menu`, dan pendaftaran akun pelanggan. |
+| `KUNCI_ENKRIPSI` | `src/lib/enkripsi.ts` | Kunci AES-256-GCM (32 byte, base64) untuk nomor HP pelanggan, hanya di server. Kosong atau salah bentuk: pendaftaran pelanggan ditolak, bagian lain tetap jalan. |
 | `MIDTRANS_SERVER_KEY` | `src/lib/midtrans.ts` | Server Key Midtrans. Kosong berarti QRIS nonaktif. |
 | `MIDTRANS_IS_PRODUCTION` | `src/lib/midtrans.ts` | `true` memakai `api.midtrans.com`. Nilai lain memakai sandbox. |
 
@@ -37,7 +38,16 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_KEY
 SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY
 MIDTRANS_SERVER_KEY=YOUR_MIDTRANS_SERVER_KEY
 MIDTRANS_IS_PRODUCTION=false
+KUNCI_ENKRIPSI=YOUR_BASE64_KEY
 ```
+
+Buat `KUNCI_ENKRIPSI` sekali saja:
+
+```bash
+openssl rand -base64 32
+```
+
+Simpan cadangannya dan jangan ganti setelah ada data: nomor HP yang sudah tersimpan tidak bisa dibuka dengan kunci lain.
 
 ## Siapkan Supabase (sekali saja)
 
@@ -47,7 +57,8 @@ MIDTRANS_IS_PRODUCTION=false
    2. `20261128000002_data_awal.sql`: 8 meja (nomor 1 sampai 8) dan menu awal.
    3. `20261128000003_kode_menu.sql`: mengganti kode menu menjadi `MKN-001`, `MNM-001`, `DST-001`. Jalankan setelah berkas 2.
    4. `20261128000004_foto_menu.sql`: bucket publik `foto-menu` di Supabase Storage untuk foto menu. Aman dijalankan ulang.
-3. Di Authentication, nonaktifkan pendaftaran mandiri dan anonim. `TODO: verify`: pengaturan ini ada di dashboard Supabase dan tidak bisa dibaca dari kode.
+   5. `20261128000005_pelanggan.sql`: tabel `pelanggan` (akun opsional), RLS aktif, hak akses `anon` dan `authenticated` dicabut.
+3. Atur Authentication untuk akun pelanggan. Lihat [Akun pelanggan](#akun-pelanggan-opsional).
 4. Buat admin pertama:
    1. Di Authentication > Users, tambah user dengan email `admin@staf.ayamkremes.local`. Centang Auto Confirm User (`TODO: verify` label di dashboard).
    2. Di SQL Editor, jalankan:
@@ -59,6 +70,26 @@ MIDTRANS_IS_PRODUCTION=false
       ```
 
    Nama pengguna `admin` dipakai untuk masuk. Email staf selalu `<pengguna>@staf.ayamkremes.local` (`src/lib/akun.ts`). Akun staf berikutnya dibuat dari `/admin/akun`.
+
+## Akun pelanggan (opsional)
+
+Pelanggan boleh memesan tanpa akun. Yang punya akun bergabung ke meja tanpa mengetik nama. Halaman akun ada di `/pelanggan/masuk` dan `/pelanggan/daftar`, ditautkan dari halaman menu. Sesi pelanggan memakai cookie `sb-pelanggan`, terpisah dari sesi staf.
+
+Atur di dashboard Supabase (`TODO: verify` nama menu, pengaturan ini tidak bisa dibaca dari kode):
+
+1. Pasang SMTP sendiri di pengaturan email Authentication. Pengirim bawaan Supabase sangat dibatasi dan hanya untuk uji coba.
+2. Aktifkan pendaftaran pengguna baru (Allow new users to sign up), penyedia Email, dan **Confirm email**. Biarkan pendaftaran anonim nonaktif. Panjang sandi minimal sebaiknya 8, sama dengan aplikasi.
+3. Di URL Configuration, isi **Site URL** dengan alamat aplikasi (domain produksi, atau `http://<IP-LAPTOP>:3000` saat uji di jaringan lokal) dan tambahkan `<Site URL>/pelanggan/konfirmasi` ke **Redirect URLs**.
+4. Di Email Templates, templat **Confirm signup**: isi Subject `Verifikasi email Anda | Ayam Kremes Sedap`, lalu ganti seluruh isi dengan `supabase/templates/konfirmasi-daftar.html`.
+5. Templat **Reset password**: isi Subject `Buat sandi baru | Ayam Kremes Sedap`, lalu ganti seluruh isi dengan `supabase/templates/atur-ulang-sandi.html`.
+
+Nama dan alamat restoran ditulis langsung di kedua file tersebut. Jika berubah, ubah juga di sana.
+
+Membuka tautan email belum memakai token. Verifikasi terjadi setelah tombol di halaman konfirmasi ditekan.
+
+Permintaan ke Supabase Auth dikirim dari server, jadi batas laju per IP di Supabase dipakai bersama oleh semua pelanggan. Sesuaikan di pengaturan Rate Limits bila pelanggan sering mendapat pesan "Terlalu banyak percobaan".
+
+Nama dan nomor HP disimpan di `public.pelanggan`. Nomor HP berbentuk `iv.tag.isi` (base64, AES-256-GCM). Sandi disimpan Supabase Auth.
 
 ## Menjalankan server pengembangan
 
@@ -125,3 +156,7 @@ npm run start
 | Tidak bisa membuka halaman dari HP | Cek IP laptop, jaringan yang sama, dan firewall OS untuk port 3000. |
 | Gambar menu tidak tampil | Kolom `foto` menu berisi path `/menu/...`, dan folder `public/menu` tidak ada di repo. Aplikasi menampilkan ikon gambar sebagai pengganti. |
 | QRIS tidak muncul | `MIDTRANS_SERVER_KEY` kosong. |
+| Pendaftaran pelanggan menyebut kunci enkripsi | `KUNCI_ENKRIPSI` kosong atau bukan 32 byte base64. Isi lalu jalankan ulang server. |
+| Pendaftaran pelanggan selalu gagal | Migrasi 5 belum dijalankan, Confirm email nonaktif, atau `SUPABASE_SERVICE_ROLE_KEY` kosong. Lihat log server. |
+| Email verifikasi atau reset tidak sampai | Periksa SMTP, folder spam, dan batas kirim di Supabase. Log server mencatat kode galatnya. |
+| Tautan email membuka alamat yang salah | Site URL di dashboard Supabase belum sama dengan alamat aplikasi. |

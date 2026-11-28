@@ -41,7 +41,7 @@ eslint-config-next      16.4.6        | 16.4.6        | Konfigurasi ESLint untuk
 
 Sudah dipakai: Supabase dan Midtrans (lewat HTTP langsung, tanpa SDK). Yang lain direncanakan, belum dipasang.
 
-Supabase        PostgreSQL terkelola dan Supabase Auth (untuk semua staf)
+Supabase        PostgreSQL terkelola dan Supabase Auth (staf, dan akun pelanggan opsional; perlu SMTP sendiri)
 Midtrans        Pembayaran QRIS (Core API) dan notifikasi pembayaran, langsung ke Vercel tanpa Nginx
 Vercel          Deployment
 Mesin EDC       Pembayaran kartu debit/kredit, di luar aplikasi
@@ -56,6 +56,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY   Kunci publishable/anon
 SUPABASE_SERVICE_ROLE_KEY       Kunci secret/service_role, hanya di server
 MIDTRANS_SERVER_KEY             Server Key Midtrans, hanya di server; kosong berarti QRIS tidak tersedia
 MIDTRANS_IS_PRODUCTION          "true" untuk produksi; selain itu sandbox
+KUNCI_ENKRIPSI                  32 byte base64 (openssl rand -base64 32), untuk nomor HP pelanggan; jangan diganti setelah ada data
 
 === 6. PERINTAH ===
 

@@ -1,4 +1,4 @@
-import { BATAS, KATEGORI, MAKS_PAX, SUB } from "./konstanta";
+import { BATAS, DOMAIN_EMAIL_STAF, KATEGORI, MAKS_PAX, SUB } from "./konstanta";
 import type { DataMenu, IsiPesanan, Jalur, Kategori, KodeGalat, Periode, Peran } from "./tipe";
 
 const POLA_PENGGUNA = /^[a-z0-9]+([._-][a-z0-9]+)*$/;
@@ -7,6 +7,11 @@ const POLA_KODE_QR = /^[A-Za-z0-9_-]{32,128}$/;
 const PERAN: readonly string[] = ["admin", "pelayan", "dapur"] satisfies Peran[];
 const PERIODE: readonly unknown[] = ["harian", "mingguan", "bulanan"] satisfies Periode[];
 const POLA_TANGGAL = /^2\d{3}-\d{2}-\d{2}$/;
+const POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const POLA_TELEPON = /^\+?\d{8,15}$/;
+// Hanya halaman menu di aplikasi ini, agar tidak bisa dipakai untuk mengalihkan ke tempat lain.
+const POLA_TUJUAN = /^\/(meja|bawa-pulang)\/[A-Za-z0-9_-]{32,128}$/;
+const POLA_TOKEN_EMAIL = /^[A-Za-z0-9_-]{16,256}$/;
 
 type Periksa<T> = { data: T } | { galat: KodeGalat };
 
@@ -87,6 +92,34 @@ export function bacaPengguna(nilai: unknown): string | null {
     pengguna.length <= BATAS.penggunaMaks &&
     POLA_PENGGUNA.test(pengguna);
   return sah ? pengguna : null;
+}
+
+export const tujuanSah = (nilai: unknown): string | null =>
+  typeof nilai === "string" && POLA_TUJUAN.test(nilai) ? nilai : null;
+
+export const tokenEmailSah = (nilai: unknown): nilai is string => typeof nilai === "string" && POLA_TOKEN_EMAIL.test(nilai);
+
+export function periksaEmail(nilai: unknown): Periksa<string> {
+  const email = teks(nilai).toLowerCase();
+  if (email.length > BATAS.email || !POLA_EMAIL.test(email)) return { galat: "email_tidak_valid" };
+  const domain = email.slice(email.lastIndexOf("@") + 1).replace(/\.+$/, "");
+  if (domain === DOMAIN_EMAIL_STAF || domain.endsWith(`.${DOMAIN_EMAIL_STAF}`)) return { galat: "email_staf" };
+  return { data: email };
+}
+
+export function periksaPendaftaran(masukan: {
+  email: unknown;
+  nama: unknown;
+  telepon: unknown;
+}): Periksa<{ email: string; nama: string; telepon: string }> {
+  const email = periksaEmail(masukan.email);
+  if ("galat" in email) return email;
+  const nama = satuBaris(masukan.nama);
+  if (!nama) return { galat: "nama_wajib" };
+  if (nama.length > BATAS.namaPelanggan) return { galat: "nama_terlalu_panjang" };
+  const telepon = teks(masukan.telepon).replace(/[\s().-]/g, "");
+  if (!POLA_TELEPON.test(telepon)) return { galat: "telepon_tidak_valid" };
+  return { data: { email: email.data, nama, telepon } };
 }
 
 export function periksaAkun(masukan: unknown): Periksa<{ nama: string; pengguna: string; peran: Peran }> {

@@ -6,11 +6,12 @@ import PilihBahasa from "@/src/components/PilihBahasa";
 import { useBahasa } from "@/src/lib/bahasa";
 import { ALAMAT, NAMA_RESTO } from "@/src/lib/konstanta";
 import type { Jalur } from "@/src/lib/tipe";
+import BarisAkun from "./BarisAkun";
 import type { DataPesan } from "./bersama";
 import FormGabung from "./FormGabung";
 import { GambarHeader, LogoResto } from "./Merek";
 
-export default function AwalBawaPulang({ data, jalur }: { data: DataPesan; jalur: Jalur }) {
+export default function AwalBawaPulang({ data, jalur, namaAkun }: { data: DataPesan; jalur: Jalur; namaAkun: string | null }) {
   const { t } = useBahasa();
   const [buka, setBuka] = useState(false);
 
@@ -49,11 +50,12 @@ export default function AwalBawaPulang({ data, jalur }: { data: DataPesan; jalur
           </button>
         )}
 
+        <BarisAkun jalur={jalur} nama={namaAkun} />
       </div>
 
       {buka && data.keadaan === "belum_gabung" && (
         <Lembar judul={t("Bawa pulang", "Take away")} tutup={() => setBuka(false)} tutupLabel={t("Batal", "Cancel")}>
-          <FormGabung jalur={jalur} pax={data.pax} />
+          <FormGabung jalur={jalur} pax={data.pax} namaAkun={namaAkun} />
         </Lembar>
       )}
     </main>

@@ -90,6 +90,10 @@ html[data-tunggu] .aplikasi { visibility: hidden; animation: tampilkan 0s linear
 .aplikasi .papan { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-height: 40svh; padding: 16px 20px 28px; background: var(--kuning); }
 .aplikasi .papan .pilihBahasa { align-self: flex-end; border-color: var(--teks); }
 .aplikasi .papan h1 { max-width: 8em; margin-bottom: 12px; font-size: clamp(3rem, 14vw, 4rem); letter-spacing: -0.02em; line-height: 0.98; }
+/* Warna latar disamakan dengan berkas logo, dan hanya gambarnya yang ditampilkan karena nama ditulis terpisah. */
+.aplikasi.beranda .papan { background: #ffd025; }
+.aplikasi .lambangResto { position: relative; align-self: center; width: min(100%, 320px); aspect-ratio: 440 / 280; overflow: hidden; }
+.aplikasi .lambangResto img { position: absolute; top: -110.7%; left: -65.9%; width: 232.7%; max-width: none; height: auto; }
 .aplikasi .petunjuk { width: 100%; max-width: 480px; padding: 28px 20px 32px; }
 .aplikasi .petunjuk h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
 .aplikasi .petunjuk svg { flex: none; }

@@ -13,9 +13,9 @@ import BayarBerhasil from "./BayarBerhasil";
 import { GambarHeader, LogoResto } from "./Merek";
 import Pesan from "./Pesan";
 
-type Props = { jenis: JenisSesi; kode: string; awal: KeadaanPelanggan };
+type Props = { jenis: JenisSesi; kode: string; awal: KeadaanPelanggan; namaAkun: string | null };
 
-export default function HalamanPelanggan({ jenis, kode, awal }: Props) {
+export default function HalamanPelanggan({ jenis, kode, awal, namaAkun }: Props) {
   const { data, terputus: gagalAmbil } = useKeadaanPelanggan({ jenis, kode }, awal);
   const terputus = useTerputus(gagalAmbil);
 
@@ -44,14 +44,14 @@ export default function HalamanPelanggan({ jenis, kode, awal }: Props) {
   return (
     <div className="aplikasi pelanggan" data-terputus={terputus}>
       <PitaTerputus terputus={terputus} />
-      <Isi data={data} jenis={jenis} kode={kode} />
+      <Isi data={data} jenis={jenis} kode={kode} namaAkun={namaAkun} />
     </div>
   );
 }
 
 type DataTampil = Exclude<KeadaanPelanggan, { keadaan: "tertutup" | "tidak_dikenal" }>;
 
-function Isi({ data, jenis, kode }: { data: DataTampil; jenis: JenisSesi; kode: string }) {
+function Isi({ data, jenis, kode, namaAkun }: { data: DataTampil } & Omit<Props, "awal">) {
   const { t } = useBahasa();
 
   switch (data.keadaan) {
@@ -63,9 +63,9 @@ function Isi({ data, jenis, kode }: { data: DataTampil; jenis: JenisSesi; kode: 
       );
     default:
       return jenis === "take_away" && data.keadaan !== "bergabung" ? (
-        <AwalBawaPulang data={data} jalur={{ jenis, kode }} />
+        <AwalBawaPulang data={data} jalur={{ jenis, kode }} namaAkun={namaAkun} />
       ) : (
-        <Pesan data={data} jalur={{ jenis, kode }} />
+        <Pesan data={data} jalur={{ jenis, kode }} namaAkun={namaAkun} />
       );
   }
 }

@@ -10,3 +10,16 @@ export function envSupabase() {
 
 // Sesi hanya dibaca server, jadi cookie tidak perlu terlihat oleh skrip di peramban.
 export const OPSI_COOKIE = { httpOnly: true };
+
+// Nama sendiri agar masuk sebagai pelanggan tidak menimpa sesi staf di peramban yang sama.
+export const OPSI_COOKIE_PELANGGAN = {
+  name: "sb-pelanggan",
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+};
+
+// Cookie sesi bisa dipecah menjadi sb-pelanggan.0, sb-pelanggan.1, dan seterusnya.
+export const adaSesiPelanggan = (daftar: { name: string }[]) =>
+  daftar.some(({ name }) => name === OPSI_COOKIE_PELANGGAN.name || name.startsWith(`${OPSI_COOKIE_PELANGGAN.name}.`));

@@ -232,6 +232,22 @@
 .aplikasi .isiPemberitahuan { display: grid; gap: 8px; padding: 32px 20px; }
 .aplikasi.pelanggan .isiPemberitahuan h1 { font-size: 1.6rem; }
 
+/* Akun pelanggan */
+.aplikasi .barisAkun { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; margin: 0 12px 8px; text-align: center; overflow-wrap: anywhere; }
+.aplikasi .awal .barisAkun { margin-top: 16px; }
+.aplikasi .lembar .barisAkun,
+.aplikasi .layarAkun .barisAkun { margin: 0; }
+.aplikasi button.gabungAkun { overflow-wrap: anywhere; }
+.aplikasi .pilihanAkun { display: grid; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--garis); text-align: center; }
+.aplikasi .pilihanAkun > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.aplikasi.pelanggan .layarAkun .isiPemberitahuan { gap: 12px; padding: 24px 20px; text-align: left; }
+.aplikasi .layarAkun .barisAkun { justify-content: space-between; }
+.aplikasi .layarAkun .formulir > button,
+.aplikasi .layarAkun .isiPemberitahuan > .tombol { min-height: 52px; }
+.aplikasi .layarAkun .tautan { justify-self: start; }
+.aplikasi .tautanAkun { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.aplikasi .kerangka.isianKerangka { height: 72px; }
+
 .aplikasi .kerangka.tinggi { height: 120px; margin: 12px; }
 .aplikasi .infoJudul .kerangka { width: 40%; }
 

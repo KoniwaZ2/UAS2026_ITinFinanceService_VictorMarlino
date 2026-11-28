@@ -2,8 +2,10 @@
 
 // Aksi pelanggan untuk /meja dan /bawa-pulang. Sesi selalu dicari dari kode QR dan tamu dari cookie.
 import { refresh } from "next/cache";
+import { pelangganSaatIni } from "@/src/lib/akunPelanggan";
 import { sql } from "@/src/lib/db";
 import { BERHASIL, catatGalat, gagal } from "@/src/lib/galat";
+import { BATAS, MAKS_PAX } from "@/src/lib/konstanta";
 import { batalkanQrisSesi, mulaiQrisSesi } from "@/src/lib/pembayaran";
 import { cariSesi, daftarkanTamu, type HasilCari, type SesiTerbuka, tamuSaatIni } from "@/src/lib/tamu";
 import type { CaraBayar, Hasil, IsiPesanan, Jalur, KodeGalat, Menu, Panggilan, Tamu } from "@/src/lib/tipe";
@@ -65,6 +67,28 @@ export async function gabung(jalur: Jalur, nama: string): Promise<Hasil> {
     // HP yang sudah bergabung tidak memakai kursi kedua.
     if (!(await tamuSaatIni(jalur.kode, sesi.id))) await daftarkanTamu(jalur.kode, sesi.id, isian.data);
     return BERHASIL;
+  });
+}
+
+// Nama diambil dari akun di server. Batas tamu: 20 karakter dan unik per sesi.
+export async function gabungSebagaiAkun(jalur: Jalur): Promise<Hasil> {
+  return padaSesi("gabungSebagaiAkun", jalur, async (sesi) => {
+    if (await tamuSaatIni(jalur.kode, sesi.id)) return BERHASIL;
+    const akun = await pelangganSaatIni();
+    if (!akun) return gagal("akun_belum_masuk");
+
+    for (let urutan = 1; urutan <= MAKS_PAX + 1; urutan++) {
+      const akhiran = urutan === 1 ? "" : ` ${urutan}`;
+      // Dipotong per karakter agar emoji tidak terbelah.
+      const nama = [...akun.nama].slice(0, BATAS.namaTamu - akhiran.length).join("").trim() + akhiran;
+      try {
+        await daftarkanTamu(jalur.kode, sesi.id, nama);
+        return BERHASIL;
+      } catch (e) {
+        if ((e as { constraint_name?: string }).constraint_name !== "tamu_nama_unik_per_sesi") throw e;
+      }
+    }
+    return gagal("nama_dipakai");
   });
 }
 

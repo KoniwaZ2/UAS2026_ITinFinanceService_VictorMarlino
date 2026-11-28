@@ -158,6 +158,18 @@ export type KodeGalat =
   | "qris_gagal"
   | "batal_qris_gagal"
   | "qris_sudah_dibayar"
+  | "email_tidak_valid"
+  | "email_staf"
+  | "telepon_tidak_valid"
+  | "sandi_tidak_sama"
+  | "sandi_sama"
+  | "isian_pelanggan_kosong"
+  | "masuk_pelanggan_gagal"
+  | "email_belum_diverifikasi"
+  | "pendaftaran_ditutup"
+  | "kunci_belum_siap"
+  | "tautan_tidak_berlaku"
+  | "akun_belum_masuk"
   | "layanan_gagal";
 
 // ditutup: sesi tertutup sendiri akibat aksi ini.

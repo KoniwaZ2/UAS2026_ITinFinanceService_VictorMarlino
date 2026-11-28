@@ -1,6 +1,7 @@
 "use client";
 
 import { QrCodeIcon } from "@phosphor-icons/react";
+import Image from "next/image";
 import Link from "next/link";
 import PilihBahasa from "@/src/components/PilihBahasa";
 import { useBahasa } from "@/src/lib/bahasa";
@@ -13,6 +14,9 @@ export default function Beranda() {
     <div className="aplikasi beranda">
       <header className="papan">
         <PilihBahasa />
+        <span className="lambangResto">
+          <Image src="/assets/brand/Logo.png" alt="" width={1024} height={1024} sizes="(min-width: 900px) 750px, 100vw" priority />
+        </span>
         <div>
           <h1>{NAMA_RESTO}</h1>
           <p>{ALAMAT}</p>
