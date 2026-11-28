@@ -2,7 +2,6 @@
 
 import { QrCodeIcon } from "@phosphor-icons/react";
 import Image from "next/image";
-import Link from "next/link";
 import PilihBahasa from "@/src/components/PilihBahasa";
 import PindaiQr from "@/src/components/PindaiQr";
 import { useBahasa } from "@/src/lib/bahasa";
@@ -41,7 +40,6 @@ export default function Beranda() {
           <h2>{t("Bawa pulang", "Take away")}</h2>
           <p>{t("Minta QR bawa pulang kepada pelayan. Setiap pesanan mendapat QR sendiri.", "Ask a waiter for a take away QR. Each order gets its own.")}</p>
         </section>
-        <Link href="/login" className="tombol garis">{t("Masuk sebagai staf", "Staff sign in")}</Link>
       </main>
     </div>
   );

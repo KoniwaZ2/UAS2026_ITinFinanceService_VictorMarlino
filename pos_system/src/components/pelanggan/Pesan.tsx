@@ -320,14 +320,17 @@ export default function Pesan({ data, jalur, namaAkun }: { data: DataPesan; jalu
               </div>
             </div>
           ) : (
-            <p className="nomorMeja">
-              {dinein
-                ? t(`Nomor meja: ${data.meja}`, `Table number: ${data.meja}`)
-                : t(`Kode bawa pulang: ${data.kodeAmbil}`, `Take away code: ${data.kodeAmbil}`)}
-            </p>
+            <div className="barisMeja">
+              <p className="nomorMeja">
+                {dinein
+                  ? t(`Nomor meja: ${data.meja}`, `Table number: ${data.meja}`)
+                  : t(`Kode bawa pulang: ${data.kodeAmbil}`, `Take away code: ${data.kodeAmbil}`)}
+              </p>
+              <BarisAkun jalur={jalur} nama={namaAkun} />
+            </div>
           )}
 
-          <BarisAkun jalur={jalur} nama={namaAkun} />
+          {pesananBawa && <BarisAkun jalur={jalur} nama={namaAkun} />}
 
           <div className="tataMenu">
             <div className="lengket" data-cari={bukaCari || cari !== ""}>
