@@ -2,15 +2,21 @@ import "server-only";
 import { wajibStaf } from "./auth";
 import { sql } from "./db";
 import { kodeAmbil } from "./format";
+import { menuAktif } from "./menu";
+import { pesananTerbuka } from "./pesanan";
 import { urutanAmbil } from "./tamu";
-import type { CaraBayar, DataPelayan, Id, Panggilan } from "./tipe";
+import type { CaraBayar, DataPelayan, Id, Panggilan, PesananStaf } from "./tipe";
 
-type Ringkasan = { sesi_id: Id; jumlahPesanan: number; belumDiantar: number; tagihan: number };
+const ringkas = (pesanan: PesananStaf[]) => ({
+  jumlahPesanan: pesanan.length,
+  belumDiantar: pesanan.filter((p) => p.status !== "diantar").length,
+  tagihan: pesanan.reduce((n, p) => (p.lunas ? n : n + p.total), 0),
+});
 
 export async function daftarPelayan(): Promise<DataPelayan> {
   await wajibStaf("pelayan");
 
-  const [meja, bawaPulang, ringkasan] = await Promise.all([
+  const [meja, bawaPulang, pesanan, menu] = await Promise.all([
     sql<
       {
         no: number;
@@ -29,28 +35,16 @@ export async function daftarPelayan(): Promise<DataPelayan> {
       left join public.sesi s on s.meja_no = m.no and s.ditutup_pada is null
       order by m.no
     `,
-    sql<{ id: Id; kode_qr: string; dibuka_pada: Date; urutan: number; nama: string | null }[]>`
-      select s.id, s.kode_qr, s.dibuka_pada, ${urutanAmbil()} as urutan,
+    sql<{ kode_qr: string; dibuka_pada: Date; urutan: number; nama: string | null }[]>`
+      select s.kode_qr, s.dibuka_pada, ${urutanAmbil()} as urutan,
         (select t.nama from public.tamu t where t.sesi_id = s.id limit 1) as nama
       from public.sesi s
       where s.jenis = 'take_away' and s.ditutup_pada is null
       order by s.dibuka_pada
     `,
-    sql<Ringkasan[]>`
-      select sesi_id,
-        count(*)::int as "jumlahPesanan",
-        (count(*) filter (where status <> 'diantar'))::int as "belumDiantar",
-        coalesce(sum(total) filter (where not lunas), 0)::int as tagihan
-      from public.v_pesanan
-      where sesi_ditutup_pada is null
-      group by sesi_id
-    `,
+    pesananTerbuka("v_pesanan"),
+    menuAktif(),
   ]);
-
-  const ringkas = (id: Id) => {
-    const r = ringkasan.find((x) => x.sesi_id === id);
-    return { jumlahPesanan: r?.jumlahPesanan ?? 0, belumDiantar: r?.belumDiantar ?? 0, tagihan: r?.tagihan ?? 0 };
-  };
 
   return {
     meja: meja.map((m) => ({
@@ -63,16 +57,21 @@ export async function daftarPelayan(): Promise<DataPelayan> {
             panggilan: m.panggilan,
             caraBayar: m.cara_bayar,
             dibukaPada: m.dibuka_pada!.toISOString(),
-            ...ringkas(m.sesi_id),
+            ...ringkas(pesanan.filter((p) => p.meja === m.no)),
           }
         : null,
     })),
-    bawaPulang: bawaPulang.map((s) => ({
-      kodeQr: s.kode_qr,
-      kodeAmbil: kodeAmbil(s.urutan),
-      nama: s.nama,
-      dibukaPada: s.dibuka_pada.toISOString(),
-      ...ringkas(s.id),
-    })),
+    bawaPulang: bawaPulang.map((s) => {
+      const kode = kodeAmbil(s.urutan);
+      return {
+        kodeQr: s.kode_qr,
+        kodeAmbil: kode,
+        nama: s.nama,
+        dibukaPada: s.dibuka_pada.toISOString(),
+        ...ringkas(pesanan.filter((p) => p.kodeAmbil === kode)),
+      };
+    }),
+    pesanan,
+    menu,
   };
 }

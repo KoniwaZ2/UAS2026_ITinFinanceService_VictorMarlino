@@ -1,14 +1,18 @@
 "use server";
 
 import { refresh } from "next/cache";
+import type { TransactionSql } from "postgres";
 import { wajibStaf } from "@/src/lib/auth";
 import { sql } from "@/src/lib/db";
 import { BERHASIL, catatGalat, gagal } from "@/src/lib/galat";
-import type { Hasil, HasilBawaPulang, Id, KodeGalat } from "@/src/lib/tipe";
-import { kodeQrSah, paxSah } from "@/src/lib/validasi";
+import type { CaraBayar, Hasil, HasilBawaPulang, Id, KodeGalat, Panggilan } from "@/src/lib/tipe";
+import { kodeQrSah, paxSah, uuidSah } from "@/src/lib/validasi";
 
 const mejaSah = (meja: unknown): meja is number =>
   typeof meja === "number" && Number.isInteger(meja) && meja > 0 && meja <= 32767;
+
+const PANGGILAN: readonly string[] = ["bantuan", "bill", "tambah"] satisfies Panggilan[];
+const CARA_BAYAR: readonly (string | null)[] = [null, "tunai", "kartu"] satisfies (CaraBayar | null)[];
 
 function kodeGalat(konteks: string, e: unknown): KodeGalat {
   const { code, message, constraint_name } = (e ?? {}) as { code?: string; message?: string; constraint_name?: string };
@@ -29,6 +33,15 @@ async function simpan(konteks: string, jalankan: () => Promise<Hasil>): Promise<
   // Penolakan biasanya berarti layar pelayan sudah usang, jadi tetap disegarkan.
   if (hasil.ok || hasil.galat !== "layanan_gagal") refresh();
   return hasil;
+}
+
+// Sesi harus sudah dikunci agar hitungan tidak berubah sebelum ditutup.
+async function hitungPesanan(tx: TransactionSql, sesiId: Id) {
+  const [hitung] = await tx<{ jumlah: number; belum: number }[]>`
+    select count(*)::int as jumlah, (count(*) filter (where not lunas or status <> 'diantar'))::int as belum
+    from public.v_pesanan where sesi_id = ${sesiId}
+  `;
+  return hitung;
 }
 
 export async function aktifkanMeja(meja: number, pax: number): Promise<Hasil> {
@@ -68,10 +81,7 @@ export async function tutupMeja(meja: number): Promise<Hasil> {
       `;
       if (!sesi) return gagal("meja_tidak_aktif");
 
-      const [{ jumlah, belum }] = await tx<{ jumlah: number; belum: number }[]>`
-        select count(*)::int as jumlah, (count(*) filter (where not lunas or status <> 'diantar'))::int as belum
-        from public.v_pesanan where sesi_id = ${sesi.id}
-      `;
+      const { jumlah, belum } = await hitungPesanan(tx, sesi.id);
       if (belum > 0) return gagal("pesanan_belum_selesai");
 
       await tx`
@@ -122,4 +132,58 @@ export async function batalkanBawaPulang(kode: string): Promise<Hasil> {
       return BERHASIL;
     }),
   );
+}
+
+export async function tutupBawaPulang(kode: string): Promise<Hasil> {
+  await wajibStaf("pelayan");
+  if (!kodeQrSah(kode)) return gagal("kode_tidak_dikenal");
+
+  return simpan("tutupBawaPulang", () =>
+    sql.begin(async (tx): Promise<Hasil> => {
+      const [sesi] = await tx<{ id: Id }[]>`
+        select id from public.sesi
+        where jenis = 'take_away' and kode_qr = ${kode} and ditutup_pada is null
+        for no key update
+      `;
+      if (!sesi) return gagal("sesi_tertutup");
+
+      // Sesi tanpa pesanan dibatalkan lewat batalkanBawaPulang.
+      const { jumlah, belum } = await hitungPesanan(tx, sesi.id);
+      if (jumlah === 0 || belum > 0) return gagal("pesanan_belum_selesai");
+
+      await tx`update public.sesi set ditutup_pada = now() where id = ${sesi.id}`;
+      return BERHASIL;
+    }),
+  );
+}
+
+export async function tandaiDiantar(id: Id): Promise<Hasil> {
+  await wajibStaf("pelayan");
+  if (!uuidSah(id)) return gagal("data_tidak_valid");
+
+  return simpan("tandaiDiantar", async () => {
+    const { count } = await sql`
+      update public.pesanan p set status = 'diantar'
+      where p.id = ${id} and p.status = 'siap'
+        and exists (select 1 from public.v_pesanan_dapur d where d.id = p.id)
+    `;
+    return count ? BERHASIL : gagal("status_pesanan_berubah");
+  });
+}
+
+// Hanya mengosongkan panggilan yang dilihat pelayan, agar panggilan baru dari tamu tidak ikut terhapus.
+// Tagihan tidak berubah: bill yang ditangani tetap belum lunas.
+export async function tanganiPanggilan(meja: number, panggilan: Panggilan, caraBayar: CaraBayar | null): Promise<Hasil> {
+  await wajibStaf("pelayan");
+  if (!mejaSah(meja)) return gagal("meja_tidak_ada");
+  if (!PANGGILAN.includes(panggilan) || !CARA_BAYAR.includes(caraBayar)) return gagal("data_tidak_valid");
+
+  return simpan("tanganiPanggilan", async () => {
+    const { count } = await sql`
+      update public.sesi set panggilan = null, cara_bayar = null
+      where meja_no = ${meja} and ditutup_pada is null
+        and panggilan = ${panggilan} and cara_bayar is not distinct from ${caraBayar}
+    `;
+    return count ? BERHASIL : gagal("panggilan_berubah");
+  });
 }

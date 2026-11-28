@@ -83,5 +83,10 @@ export const PESAN_GALAT: Record<KodeGalat, Teks> = {
     en: "Cannot close yet. Every order must be paid and served.",
   },
   sesi_ada_pesanan: { id: "Tidak bisa dibatalkan karena sudah ada pesanan.", en: "Cannot cancel because an order already exists." },
+  status_pesanan_berubah: {
+    id: "Status pesanan ini sudah berubah. Periksa daftar terbaru.",
+    en: "This order's status has already changed. Check the latest list.",
+  },
+  panggilan_berubah: { id: "Panggilan meja ini sudah berubah. Periksa lagi.", en: "This table's call has changed. Check it again." },
   layanan_gagal: { id: "Layanan sedang bermasalah. Coba lagi sebentar.", en: "The service is having trouble. Try again shortly." },
 };

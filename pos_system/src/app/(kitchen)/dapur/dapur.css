@@ -1,0 +1,30 @@
+.aplikasi .kolom { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
+.aplikasi .daftarTiket { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); align-items: start; gap: 12px; }
+
+.aplikasi .tiket { display: grid; gap: 8px; min-width: 0; padding: 16px; border: 1.5px solid var(--garis); border-radius: var(--radius-kartu); overflow-wrap: anywhere; }
+.aplikasi .tiket header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 1.1rem; font-weight: 700; }
+.aplikasi .tiket header h3 { min-width: 0; }
+.aplikasi .tiket header span { flex: none; white-space: nowrap; }
+.aplikasi.dapur .tiket h3 { margin: 0; font-size: 1.35rem; }
+.aplikasi .tiket .pemesan { margin-top: -6px; color: var(--redup); }
+.aplikasi .tiket .keadaan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
+.aplikasi .tiket time { font-weight: 600; }
+.aplikasi .tiket ul { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--garis); font-size: 1.1rem; line-height: 1.4; }
+.aplikasi .tiket li { display: flex; gap: 8px; }
+.aplikasi .tiket li b { flex: none; }
+.aplikasi .tiket li span { min-width: 0; }
+.aplikasi .tiket li small { display: block; font-size: 15px; font-style: italic; }
+.aplikasi .tiket button { width: 100%; min-height: 52px; margin-top: 4px; font-size: 1rem; }
+
+.aplikasi .kerangka.tiketKerangka { height: 220px; border-radius: var(--radius-kartu); }
+
+@media (min-width: 701px) {
+  .aplikasi .kolom { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .aplikasi .kolom[data-satu="true"] { grid-template-columns: minmax(0, 1fr); }
+  .aplikasi .tiket { padding: 14px; }
+}
+
+@media (min-width: 1024px) {
+  .aplikasi .kolom { gap: 20px; }
+  .aplikasi .tiket { padding: 16px; }
+}

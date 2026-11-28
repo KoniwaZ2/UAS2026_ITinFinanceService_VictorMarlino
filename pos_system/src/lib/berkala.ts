@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { DataPelayan, Jalur, KeadaanPelanggan } from "./tipe";
+import type { DataDapur, DataPelayan, Jalur, KeadaanPelanggan } from "./tipe";
 
 const JEDA = 4000;
 const BATAS_TUNGGU = 10000;
@@ -65,3 +65,5 @@ export const useKeadaanPelanggan = ({ jenis, kode }: Jalur, awal: KeadaanPelangg
   useBerkala(`/api/pelanggan/${jenis}/${encodeURIComponent(kode)}`, awal);
 
 export const useDataPelayan = (awal: DataPelayan) => useBerkala("/api/pelayan", awal);
+
+export const useDataDapur = (awal: DataDapur) => useBerkala("/api/dapur", awal);

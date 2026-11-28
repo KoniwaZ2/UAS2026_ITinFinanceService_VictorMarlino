@@ -56,7 +56,7 @@ export async function ubahMenu(kode: string, data: DataMenu): Promise<Hasil> {
 }
 
 export async function tandaiHabis(kode: string, habis: boolean): Promise<Hasil> {
-  await wajibStaf("admin");
+  await wajibStaf("pelayan", "dapur");
   if (!kodeSah(kode)) return gagal("menu_tidak_ada");
   if (typeof habis !== "boolean") return gagal("data_tidak_valid");
 

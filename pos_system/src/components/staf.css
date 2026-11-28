@@ -1,0 +1,37 @@
+/* Bersama untuk Pelayan dan Dapur. Mengikuti /contoh; token dari globals.css. */
+.aplikasi .isiStaf { padding: 24px clamp(16px, 4vw, 40px) 96px; }
+.aplikasi.staf .pitaTerputus { position: fixed; inset: auto 0 0; }
+
+.aplikasi .judulStaf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 16px; }
+.aplikasi .judulStaf h1 { margin: 0; }
+.aplikasi.staf .isiStaf h2 { margin: 20px 0 12px; }
+.aplikasi .isiStaf .cariSaring { max-width: none; }
+.aplikasi .isiStaf .peringatan { margin-bottom: 12px; }
+
+.aplikasi .tabAtas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-bottom: 16px; border-bottom: 1px solid var(--garis); }
+.aplikasi .tabAtas button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 4px; border: 0; border-bottom: 4px solid transparent; border-radius: 0; font-size: 1rem; white-space: nowrap; }
+.aplikasi .tabAtas button[aria-pressed="true"] { border-bottom-color: var(--kuning); font-weight: 800; }
+.aplikasi .tabAtas button:focus-visible { outline-offset: -3px; }
+.aplikasi .tabAtas b { min-width: 24px; padding: 0 7px; border-radius: var(--radius-tombol); background: var(--teks); color: #fff; font-size: 13px; line-height: 24px; }
+
+.aplikasi .ringkasMenu { margin-bottom: 12px; }
+.aplikasi .sakelar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); align-items: start; gap: 12px; }
+.aplikasi .sakelar li { display: grid; gap: 6px; }
+.aplikasi .sakelar label { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; border: 1px solid var(--garis); border-radius: var(--radius-input); cursor: pointer; }
+.aplikasi .sakelar label[aria-busy="true"] { cursor: progress; }
+.aplikasi .sakelar span:not(.status) { min-width: 0; overflow-wrap: anywhere; }
+.aplikasi .sakelar small { margin-left: auto; color: var(--redup); font-size: 13px; }
+.aplikasi .sakelar small.status { color: var(--teks); }
+
+.aplikasi .rincian li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--garis); }
+.aplikasi .rincian li > div:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.aplikasi .rincian small { color: var(--redup); font-size: 13px; }
+.aplikasi .rincian li > button { flex: none; }
+.aplikasi .pesanDapur { padding: 8px 10px; border-radius: var(--radius-input); background: var(--kuning-muda); overflow-wrap: anywhere; }
+
+.aplikasi .kerangka.tabKerangka { height: 48px; margin-bottom: 16px; }
+.aplikasi .isiStaf > .kerangka.cari { max-width: none; margin-bottom: 20px; }
+
+@media (min-width: 701px) {
+  .aplikasi.staf .lembar { margin: auto; border-radius: var(--radius-kartu); }
+}

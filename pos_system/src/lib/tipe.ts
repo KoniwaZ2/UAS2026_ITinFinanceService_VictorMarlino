@@ -12,6 +12,7 @@ export type JenisSesi = "dine_in" | "take_away";
 export type Panggilan = "bantuan" | "bill" | "tambah";
 export type CaraBayar = "tunai" | "kartu";
 export type StatusPesanan = "baru" | "dimasak" | "siap" | "diantar";
+export type StatusDapur = Extract<StatusPesanan, "dimasak" | "siap">;
 export type MetodeBayar = "qris" | "tunai" | "kartu";
 export type StatusBayar = "menunggu" | "lunas" | "gagal" | "kedaluwarsa";
 
@@ -143,6 +144,8 @@ export type KodeGalat =
   | "meja_sudah_aktif"
   | "pesanan_belum_selesai"
   | "sesi_ada_pesanan"
+  | "status_pesanan_berubah"
+  | "panggilan_berubah"
   | "layanan_gagal";
 
 export type Hasil = { ok: true } | { ok: false; galat: KodeGalat };
@@ -212,6 +215,15 @@ export type BawaPulang = RingkasanPesanan & {
   dibukaPada: string;
 };
 
-export type DataPelayan = { meja: MejaPelayan[]; bawaPulang: BawaPulang[] };
+export type PesananStaf = Tempat & Omit<PesananTamu, "milikSaya"> & { id: Id };
+
+export type DataDapur = { pesanan: PesananStaf[]; menu: MenuPelanggan[] };
+
+export type DataPelayan = DataDapur & { meja: MejaPelayan[]; bawaPulang: BawaPulang[] };
+
+export type TugasPelayan =
+  | { jenis: "panggilan"; meja: number; panggilan: Panggilan; caraBayar: CaraBayar | null }
+  | { jenis: "antar"; pesanan: PesananStaf }
+  | { jenis: "tanya"; meja: number; tagihan: number };
 
 export type HasilBawaPulang = { ok: true; kode: string } | { ok: false; galat: KodeGalat };

@@ -1,19 +1,10 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { sql } from "./db";
+import { menuAktif } from "./menu";
 import { cariSesi, tamuSaatIni } from "./tamu";
-import type { Id, Jalur, KeadaanPelanggan, MenuPelanggan, PesananTamu } from "./tipe";
+import type { Id, Jalur, KeadaanPelanggan, PesananTamu } from "./tipe";
 import { jalurSah } from "./validasi";
-
-async function menuAktif(): Promise<MenuPelanggan[]> {
-  const baris = await sql<MenuPelanggan[]>`
-    select kode, nama_id, nama_en, ket_id, ket_en, harga, kategori, sub, jenis, foto, habis
-    from public.menu
-    where dihapus_pada is null
-    order by kategori, sub nulls last, nama_id
-  `;
-  return [...baris];
-}
 
 async function pesananSesi(sesiId: Id, tamuId: Id): Promise<PesananTamu[]> {
   type Baris = Omit<PesananTamu, "item" | "dibuatPada"> & { id: Id; dibuat_pada: Date };

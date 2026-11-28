@@ -1,26 +1,32 @@
 "use client";
 
 import { useState } from "react";
-import { aktifkanMeja, tutupMeja, ubahPax } from "@/src/app/(waiter)/aksiMeja";
+import { aktifkanMeja, tandaiDiantar, tanganiPanggilan, tutupMeja, ubahPax } from "@/src/app/(waiter)/aksiMeja";
+import { isiPesanan, labelPesanan } from "@/src/components/bersamaStaf";
 import { Peringatan } from "@/src/components/Formulir";
 import Jumlah from "@/src/components/Jumlah";
 import Lembar from "@/src/components/Lembar";
 import { beriTahu } from "@/src/components/Notifikasi";
+import TombolAksi from "@/src/components/TombolAksi";
 import { useBahasa } from "@/src/lib/bahasa";
 import { rupiah } from "@/src/lib/format";
 import { MAKS_PAX } from "@/src/lib/konstanta";
-import type { MejaPelayan } from "@/src/lib/tipe";
+import type { KodeGalat, MejaPelayan, PesananStaf } from "@/src/lib/tipe";
 import { useAksi } from "@/src/lib/useAksi";
 import Tautan from "./Tautan";
-import { teksPanggilan, teksPesanan, teksTagihan } from "./teks";
+import { teksCaraBayar, teksPanggilan, teksTagihan } from "./teks";
 
-export default function LembarMeja({ meja, tutup }: { meja: MejaPelayan; tutup: () => void }) {
-  const { t } = useBahasa();
+type Props = { meja: MejaPelayan; pesanan: PesananStaf[]; tutup: () => void };
+
+export default function LembarMeja({ meja, pesanan, tutup }: Props) {
+  const { bahasa, t } = useBahasa();
+  const [galatTugas, setGalatTugas] = useState<KodeGalat | null>(null);
   const [paxBaru, setPaxBaru] = useState(1);
   const [yakin, setYakin] = useState(false);
   const { sibuk, galat, setGalat, jalankan } = useAksi();
   const { no, sesi } = meja;
   const orang = t("jumlah orang", "party size");
+  const siap = pesanan.find((p) => p.status === "siap");
 
   const alasan = sesi
     ? [
@@ -82,15 +88,57 @@ export default function LembarMeja({ meja, tutup }: { meja: MejaPelayan; tutup: 
               </p>
               <Peringatan kode={yakin ? null : galat} />
             </section>
+            <Peringatan kode={galatTugas} />
+            {sesi.panggilan && (
+              <section className="bagianMeja">
+                <h3>{t("Panggilan", "Call")}</h3>
+                <p className="status" data-status="baru">{teksPanggilan(t, sesi.panggilan, sesi.caraBayar)}</p>
+                {sesi.panggilan === "bill" && <p>{teksCaraBayar(t, sesi.caraBayar)}</p>}
+                <TombolAksi
+                  className="utama"
+                  aksi={() => tanganiPanggilan(no, sesi.panggilan!, sesi.caraBayar)}
+                  lapor={setGalatTugas}
+                  berhasil={() => beriTahu({ id: `Panggilan meja ${no} ditangani.`, en: `Table ${no} call handled.` })}
+                  sibukTeks={t("Menyimpan...", "Saving...")}
+                >
+                  {t("Sudah ditangani", "Handled")}
+                </TombolAksi>
+              </section>
+            )}
             <section className="bagianMeja">
-              <h3>{t("Ringkasan", "Summary")}</h3>
-              {sesi.panggilan && <p className="status" data-status="baru">{teksPanggilan(t, sesi.panggilan, sesi.caraBayar)}</p>}
-              <p>
-                {sesi.jumlahPesanan
-                  ? t(`${sesi.jumlahPesanan} pesanan, ${sesi.belumDiantar} belum diantar`, `${teksPesanan(t, sesi.jumlahPesanan)}, ${sesi.belumDiantar} not served`)
-                  : t("Belum ada pesanan.", "No orders yet.")}
-              </p>
-              <p>{teksTagihan(t, sesi.tagihan)}</p>
+              <h3>{t("Pesanan", "Orders")}</h3>
+              {pesanan.length === 0 && <p className="redup">{t("Belum ada pesanan.", "No orders yet.")}</p>}
+              <ul className="rincian">
+                {pesanan.map((p) => {
+                  const label = labelPesanan(p);
+                  return (
+                    <li key={p.id}>
+                      <div>
+                        <span>#{p.nomor}, {p.atasNama}</span>
+                        <small>{isiPesanan(p, bahasa)}</small>
+                      </div>
+                      {p.status === "siap" ? (
+                        <TombolAksi
+                          className={!sesi.panggilan && p.id === siap?.id ? "utama" : "garis"}
+                          aria-label={t(`Tandai diantar pesanan #${p.nomor}`, `Mark order #${p.nomor} served`)}
+                          aksi={() => tandaiDiantar(p.id)}
+                          lapor={setGalatTugas}
+                          berhasil={() => beriTahu({ id: `Pesanan #${p.nomor} sudah diantar.`, en: `Order #${p.nomor} marked served.` })}
+                          sibukTeks={t("Menyimpan...", "Saving...")}
+                        >
+                          {t("Tandai diantar", "Mark served")}
+                        </TombolAksi>
+                      ) : (
+                        <span className="status" data-status={label.gaya}>{t(label.id, label.en)}</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              {sesi.jumlahPesanan > 0 && sesi.belumDiantar === 0 && (
+                <p>{t("Semua sudah diantar. Tanyakan bayar atau pesan lagi.", "All served. Ask: pay now or order more?")}</p>
+              )}
+              {sesi.jumlahPesanan > 0 && <p><strong>{teksTagihan(t, sesi.tagihan)}</strong></p>}
             </section>
             <section className="bagianMeja">
               <Tautan key={meja.kodeQr} jalan={`/meja/${meja.kodeQr}`} />

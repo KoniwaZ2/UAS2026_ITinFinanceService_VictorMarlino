@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
 import { sql } from "./db";
 import { klienServer } from "./supabase";
@@ -20,6 +21,8 @@ export async function cariStaf(id: string): Promise<Staf | undefined> {
 
 // Staf aktif yang sedang masuk. Sesi milik akun nonaktif atau tanpa baris staf diakhiri.
 export const stafSaatIni = cache(async (): Promise<Staf | null> => {
+  // Supabase membaca jam saat memeriksa sesi, jadi tidak boleh ikut prerender.
+  await connection();
   const supabase = await klienServer();
   const {
     data: { user },
