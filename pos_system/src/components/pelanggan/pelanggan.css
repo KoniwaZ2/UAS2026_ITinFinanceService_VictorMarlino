@@ -19,6 +19,7 @@
 .aplikasi .logoResto { position: relative; display: block; flex: none; width: 72px; height: 48px; overflow: hidden; border-radius: var(--radius-input); background: #ffd224; }
 .aplikasi .logoResto img { position: absolute; top: -49px; left: -47px; width: 166px; max-width: none; height: 166px; }
 .aplikasi.pelanggan .spandukMenu button.garis,
+.aplikasi.pelanggan .spandukMenu a.garis,
 .aplikasi.pelanggan .spanduk button.garis { min-width: 44px; padding: 0 12px; border-color: var(--permukaan); background: var(--permukaan); }
 .aplikasi.pelanggan .spandukMenu button.garis:focus-visible { outline-offset: 2px; }
 .aplikasi .lonceng span { display: none; }
@@ -238,11 +239,6 @@
 .aplikasi .lembar .barisAkun,
 .aplikasi .layarAkun .barisAkun { margin: 0; }
 .aplikasi button.gabungAkun { overflow-wrap: anywhere; }
-.aplikasi .barisMeja { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 12px; }
-.aplikasi .barisMeja .nomorMeja { flex: 1 1 180px; margin: 0; }
-.aplikasi .barisMeja .barisAkun { margin: 0; }
-.aplikasi .barisMeja p.barisAkun { display: grid; }
-.aplikasi .barisMeja p.barisAkun .tautan { display: grid; place-items: center; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--kontrol); border-radius: var(--radius-input); font-weight: 600; text-decoration: none; }
 .aplikasi .pilihanAkun { display: grid; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--garis); text-align: center; }
 .aplikasi .pilihanAkun > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .aplikasi.pelanggan .layarAkun .isiPemberitahuan { gap: 12px; padding: 24px 20px; text-align: left; }
@@ -275,8 +271,7 @@
   .aplikasi .layarMenu .info { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); }
   .aplikasi .layarMenu .statistik { border-top: 0; border-left: 1px solid var(--garis); }
   .aplikasi .layarMenu .barisKursi { display: flex; flex-wrap: wrap; grid-column: 1 / -1; align-items: center; gap: 8px 16px; padding: 8px 12px; }
-  .aplikasi .layarMenu .barisMeja { margin: 8px 12px 16px; }
-  .aplikasi .layarMenu .barisMeja .nomorMeja { padding: 8px; }
+  .aplikasi .layarMenu .nomorMeja { margin: 8px 12px 16px; padding: 8px; }
 
   .aplikasi .tataMenu { display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: start; gap: 16px; }
   .aplikasi .lengket { top: calc(var(--pita) + 12px); max-height: calc(100dvh - var(--pita) - 24px); overflow-y: auto; align-content: start; gap: 12px; padding: 4px; border: 0; }

@@ -15,7 +15,7 @@ import { BATAS } from "@/src/lib/konstanta";
 import { PESAN_GALAT } from "@/src/lib/pesanGalat";
 import type { Jalur, MenuPelanggan, Panggilan } from "@/src/lib/tipe";
 import { useAksi } from "@/src/lib/useAksi";
-import BarisAkun from "./BarisAkun";
+import { IkonAkun } from "./BarisAkun";
 import { type DataPesan, type Isi, namaMenu, porsiDari, totalDari } from "./bersama";
 import DaftarMenu from "./DaftarMenu";
 import FormGabung from "./FormGabung";
@@ -274,6 +274,7 @@ export default function Pesan({ data, jalur, namaAkun }: { data: DataPesan; jalu
             <GambarHeader />
             <div className="deret">
               <PilihBahasa ringkas />
+              <IkonAkun jalur={jalur} nama={namaAkun} />
               <button type="button" className="garis ikon tombolCari" aria-label={t("Cari menu", "Search the menu")} onClick={keCari}>
                 <MagnifyingGlassIcon size={20} weight="bold" aria-hidden />
               </button>
@@ -320,17 +321,12 @@ export default function Pesan({ data, jalur, namaAkun }: { data: DataPesan; jalu
               </div>
             </div>
           ) : (
-            <div className="barisMeja">
-              <p className="nomorMeja">
-                {dinein
-                  ? t(`Nomor meja: ${data.meja}`, `Table number: ${data.meja}`)
-                  : t(`Kode bawa pulang: ${data.kodeAmbil}`, `Take away code: ${data.kodeAmbil}`)}
-              </p>
-              <BarisAkun jalur={jalur} nama={namaAkun} />
-            </div>
+            <p className="nomorMeja">
+              {dinein
+                ? t(`Nomor meja: ${data.meja}`, `Table number: ${data.meja}`)
+                : t(`Kode bawa pulang: ${data.kodeAmbil}`, `Take away code: ${data.kodeAmbil}`)}
+            </p>
           )}
-
-          {pesananBawa && <BarisAkun jalur={jalur} nama={namaAkun} />}
 
           <div className="tataMenu">
             <div className="lengket" data-cari={bukaCari || cari !== ""}>

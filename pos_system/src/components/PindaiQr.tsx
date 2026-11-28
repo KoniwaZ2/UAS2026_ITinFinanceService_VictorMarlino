@@ -30,7 +30,11 @@ function Kamera() {
       try {
         const [{ default: jsQR }, kamera] = await Promise.all([
           import("jsqr"),
-          navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }),
+          // Resolusi bawaan (sering 640x480) terlalu kecil untuk membaca QR dari jarak wajar.
+          navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } },
+            audio: false,
+          }),
         ]);
         aliran = kamera;
         const layar = video.current;
@@ -47,10 +51,10 @@ function Kamera() {
           if (batal) return;
           const { videoWidth: lebar, videoHeight: tinggi } = layar;
           if (lebar) {
-            const skala = Math.min(1, 640 / lebar);
-            kanvas.width = Math.round(lebar * skala);
-            kanvas.height = Math.round(tinggi * skala);
-            gambar.drawImage(layar, 0, 0, kanvas.width, kanvas.height);
+            // Hanya bagian tengah persegi yang dibaca, sama dengan yang terlihat di layar.
+            const sisi = Math.min(lebar, tinggi);
+            kanvas.width = kanvas.height = Math.min(sisi, 800);
+            gambar.drawImage(layar, (lebar - sisi) / 2, (tinggi - sisi) / 2, sisi, sisi, 0, 0, kanvas.width, kanvas.height);
             const { data, width, height } = gambar.getImageData(0, 0, kanvas.width, kanvas.height);
             const hasil = jsQR(data, width, height);
             if (hasil) {
@@ -62,7 +66,7 @@ function Kamera() {
               setAsing(true);
             }
           }
-          jeda = window.setTimeout(baca, 200);
+          jeda = window.setTimeout(baca, 100);
         };
         baca();
       } catch (e) {

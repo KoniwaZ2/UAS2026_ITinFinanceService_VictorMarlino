@@ -139,4 +139,4 @@
 
 /* Scan QR */
 .aplikasi button.pindaiTombol { min-height: 52px; margin-top: 12px; }
-.aplikasi .pindaiVideo { width: 100%; max-height: 55svh; aspect-ratio: 1; margin: 12px 0; border-radius: var(--radius-input); background: #000; object-fit: cover; }
+.aplikasi .pindaiVideo { width: min(100%, 55svh); aspect-ratio: 1; margin: 12px auto; display: block; border-radius: var(--radius-input); background: #000; object-fit: cover; }
