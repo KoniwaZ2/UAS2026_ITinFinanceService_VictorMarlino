@@ -1,26 +1,103 @@
 @import "tailwindcss";
 
+/* Token mengikuti DESIGN.md. Halaman aplikasi dibungkus .aplikasi; /contoh punya scope sendiri. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --kuning: #ffc400;
+  --kuning-muda: #fff4cc;
+  --latar: #ffffff;
+  --permukaan: #ffffff;
+  --teks: #000000;
+  --redup: #525252;
+  --garis: #e5e5e5;
+  --kontrol: #8a8a8a;
+  --radius-kartu: 14px;
+  --radius-input: 10px;
+  --radius-tombol: 999px;
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-body), system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--latar);
+  color: var(--teks);
+}
+
+.aplikasi {
+  flex: 1;
+  background: var(--latar);
+  color: var(--teks);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.aplikasi h1,
+.aplikasi h2,
+.aplikasi h3 {
+  font-family: var(--font-display), system-ui, sans-serif;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.aplikasi h1 { margin-bottom: 20px; font-size: 2rem; font-weight: 800; }
+.aplikasi h2 { margin: 28px 0 12px; font-size: 1.3rem; font-weight: 700; }
+.aplikasi h3 { margin: 20px 0 8px; font-size: 1.05rem; font-weight: 700; }
+
+.aplikasi button,
+.aplikasi .tombol {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-tombol);
+  font-weight: 600;
+  cursor: pointer;
+}
+.aplikasi button:active:not(:disabled),
+.aplikasi .tombol:active { transform: translateY(1px); }
+.aplikasi button:disabled { cursor: not-allowed; opacity: 0.55; }
+.aplikasi .tombol,
+.aplikasi button.ikon { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.aplikasi .utama { background: var(--kuning); color: var(--teks); }
+.aplikasi .garis { border-color: var(--kontrol); }
+
+.aplikasi button,
+.aplikasi input,
+.aplikasi textarea { touch-action: manipulation; scroll-margin-block: 90px; }
+
+.aplikasi input:not([type="checkbox"], [type="radio"]),
+.aplikasi textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--kontrol);
+  border-radius: var(--radius-input);
+  background: var(--permukaan);
+  color: var(--teks);
+  font-size: 16px;
+}
+.aplikasi input[type="checkbox"] { flex: none; width: 22px; height: 22px; accent-color: var(--kuning); }
+
+.aplikasi :focus-visible { outline: 3px solid var(--teks); outline-offset: 2px; }
+.aplikasi .redup { color: var(--redup); }
+
+/* Menahan tampilan sampai bahasa Inggris terpasang; muncul sendiri setelah 3 detik bila skrip gagal. */
+html[data-tunggu] .aplikasi { visibility: hidden; animation: tampilkan 0s linear 3s forwards; }
+@keyframes tampilkan { to { visibility: visible; } }
+
+.aplikasi.beranda { display: grid; grid-template-rows: auto 1fr; }
+.aplikasi .papan { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-height: 40svh; padding: 16px 20px 28px; background: var(--kuning); }
+.aplikasi .papan .pilihBahasa { align-self: flex-end; border-color: var(--teks); }
+.aplikasi .papan h1 { max-width: 8em; margin-bottom: 12px; font-size: clamp(3rem, 14vw, 4rem); letter-spacing: -0.02em; line-height: 0.98; }
+.aplikasi .petunjuk { width: 100%; max-width: 480px; padding: 28px 20px 32px; }
+.aplikasi .petunjuk h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+.aplikasi .petunjuk svg { flex: none; }
+.aplikasi .petunjuk section { padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--garis); }
+
+@media (min-width: 860px) {
+  .aplikasi.beranda { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: none; }
+  .aplikasi .papan { padding: 24px clamp(24px, 4vw, 56px) clamp(32px, 6vw, 72px); }
+  .aplikasi .papan h1 { font-size: clamp(4rem, 8vw, 7rem); }
+  .aplikasi .petunjuk { align-self: center; justify-self: center; padding-inline: 32px; }
 }

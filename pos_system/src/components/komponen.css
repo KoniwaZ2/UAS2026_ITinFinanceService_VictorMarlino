@@ -1,0 +1,48 @@
+.aplikasi .lembar { width: min(440px, 100%); max-width: 100%; margin: auto auto 0; padding: 20px; border: 0; border-radius: var(--radius-kartu) var(--radius-kartu) 0 0; background: var(--permukaan); color: var(--teks); text-align: left; }
+.aplikasi .lembar[open] { display: grid; gap: 8px; }
+.aplikasi .lembar::backdrop { background: rgb(0 0 0 / 0.55); }
+.aplikasi .lembar > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.aplikasi .lembar > header button { flex: none; white-space: nowrap; }
+.aplikasi .lembar h2 { margin: 0; font-size: 1.15rem; }
+.aplikasi .aksiLembar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.aplikasi .aksiLembar button { flex: 1 1 auto; }
+
+.aplikasi .cariSaring { max-width: 440px; margin-bottom: 8px; }
+.aplikasi .barisCari { display: flex; gap: 8px; }
+.aplikasi .kotakCari { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; padding-left: 12px; border: 1.5px solid var(--kontrol); border-radius: var(--radius-input); }
+.aplikasi .kotakCari svg { flex: none; }
+.aplikasi .kotakCari input:not([type="checkbox"], [type="radio"]) { min-width: 0; padding: 0 8px 0 0; border: 0; text-overflow: ellipsis; }
+.aplikasi .kotakCari input:focus-visible { outline: none; }
+.aplikasi .kotakCari:focus-within { outline: 3px solid var(--teks); outline-offset: 2px; }
+.aplikasi button.tombolSaring { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 0 14px; border-radius: var(--radius-input); }
+.aplikasi .tombolSaring b { min-width: 22px; padding: 0 6px; border-radius: var(--radius-tombol); background: var(--kuning); font-size: 13px; line-height: 22px; }
+.aplikasi .chip { display: flex; flex-wrap: wrap; column-gap: 8px; }
+.aplikasi .chip button { padding: 0; border: 0; }
+.aplikasi .chip span { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border: 1.5px solid var(--kuning); border-radius: var(--radius-tombol); background: var(--kuning-muda); font-size: 13px; }
+
+.aplikasi .opsi { display: grid; gap: 8px; margin-top: 8px; }
+.aplikasi .opsi legend { float: left; width: 100%; padding-bottom: 4px; font-family: var(--font-display), system-ui, sans-serif; font-size: 1.1rem; font-weight: 700; }
+.aplikasi .opsi label { display: flex; align-items: center; gap: 10px; clear: both; min-height: 52px; padding: 0 14px; border: 1px solid var(--garis); border-radius: var(--radius-input); cursor: pointer; }
+.aplikasi .opsi label:has(input:checked) { border-color: var(--kuning); background: var(--kuning-muda); }
+.aplikasi .opsi small { color: var(--redup); }
+.aplikasi .opsi input[type="radio"] { width: 22px; height: 22px; margin-left: auto; accent-color: var(--teks); }
+
+/* Di atas layar agar tidak menutupi keranjang dan panel bayar. */
+.notifikasi { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%; z-index: 4; display: flex; align-items: center; gap: 12px; width: min(440px, 100% - 24px); padding: 8px 8px 8px 16px; border-radius: var(--radius-kartu); background: var(--teks); color: #fff; font-family: var(--font-body), system-ui, sans-serif; font-size: 15px; font-weight: 600; line-height: 1.4; transform: translateX(-50%); animation: muncul 0.25s ease-out; }
+.notifikasi > svg { flex: none; color: var(--kuning); }
+.notifikasi p { flex: 1; }
+.notifikasi button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; }
+.notifikasi button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+@keyframes muncul { from { opacity: 0; transform: translate(-50%, -8px); } }
+
+.aplikasi .kerangka { display: block; min-height: 18px; border-radius: var(--radius-input); background: linear-gradient(90deg, var(--garis) 30%, var(--permukaan) 50%, var(--garis) 70%) 0 0 / 300% 100%; animation: kilau-app 1.2s linear infinite; }
+.aplikasi .kerangka.persegi { aspect-ratio: 1; }
+.aplikasi .kerangka.pendek { width: 60%; }
+.aplikasi .kerangkaMenu { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 12px; }
+.aplikasi .kerangkaMenu > div { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--garis); border-radius: var(--radius-kartu); }
+@keyframes kilau-app { to { background-position: -150% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .notifikasi,
+  .aplikasi .kerangka { animation: none; }
+}
