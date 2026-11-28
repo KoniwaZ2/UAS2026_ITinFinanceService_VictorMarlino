@@ -39,6 +39,7 @@ export const SKRIP_BAHASA = `try{if(localStorage.getItem("${KUNCI_BAHASA}")==="e
 export const DOMAIN_EMAIL_STAF = "staf.ayamkremes.local";
 
 export const BATAS = {
+  meja: 99,
   penggunaMin: 3,
   penggunaMaks: 30,
   sandiMin: 8,

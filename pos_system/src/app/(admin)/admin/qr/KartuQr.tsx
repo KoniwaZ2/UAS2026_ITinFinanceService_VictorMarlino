@@ -1,13 +1,18 @@
 "use client";
 
-import { PrinterIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { PlusIcon, PrinterIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { useState, useSyncExternalStore } from "react";
+import { tambahMeja } from "@/src/app/(admin)/aksiMejaAdmin";
 import { KotakCari } from "@/src/components/CariSaring";
+import { Peringatan } from "@/src/components/Formulir";
 import GambarQr from "@/src/components/GambarQr";
+import Lembar from "@/src/components/Lembar";
+import { beriTahu } from "@/src/components/Notifikasi";
 import { useBahasa } from "@/src/lib/bahasa";
 import { mengandung } from "@/src/lib/format";
 import { NAMA_RESTO } from "@/src/lib/konstanta";
 import type { Meja } from "@/src/lib/tipe";
+import { useAksi } from "@/src/lib/useAksi";
 
 const HOST_LOKAL = /^(localhost|127\.0\.0\.1|\[::1\])$/;
 const diam = () => () => {};
@@ -15,15 +20,42 @@ const diam = () => () => {};
 export default function KartuQr({ meja }: { meja: Meja[] }) {
   const { t } = useBahasa();
   const [cari, setCari] = useState("");
+  const [tambah, setTambah] = useState(false);
+  const { sibuk, galat, setGalat, jalankan } = useAksi();
+  const nomorBaru = Math.max(0, ...meja.map((m) => m.no)) + 1;
   const asal = useSyncExternalStore(diam, () => window.location.origin, () => "");
   const lokal = asal !== "" && HOST_LOKAL.test(new URL(asal).hostname);
   const daftar = meja.filter((m) => mengandung([`Meja ${m.no}`, `Table ${m.no}`], cari));
+
+  function simpan() {
+    const nomor = nomorBaru;
+    jalankan(tambahMeja, () => {
+      setTambah(false);
+      setCari("");
+      beriTahu({ id: `Meja ${nomor} ditambahkan.`, en: `Table ${nomor} added.` });
+    });
+  }
 
   return (
     <div className="halamanQr">
       <h2 className="sr-only">{t("QR meja", "Table QR codes")}</h2>
 
       <div className="alatQr">
+        <div className="jumlahMeja">
+          <p>{t(`Jumlah meja: ${meja.length}`, `Tables: ${meja.length}`)}</p>
+          <button
+            type="button"
+            className="garis ikon"
+            aria-haspopup="dialog"
+            onClick={() => {
+              setGalat(null);
+              setTambah(true);
+            }}
+          >
+            <PlusIcon size={20} weight="bold" aria-hidden />
+            {t("Tambah meja", "Add table")}
+          </button>
+        </div>
         <div className="cariSaring">
           <div className="barisCari">
             <KotakCari petunjuk={t("Cari nomor meja", "Search table number")} cari={cari} setCari={setCari} />
@@ -71,6 +103,23 @@ export default function KartuQr({ meja }: { meja: Meja[] }) {
           </li>
         ))}
       </ul>
+
+      {tambah && (
+        <Lembar judul={t(`Tambah meja ${nomorBaru}?`, `Add table ${nomorBaru}?`)} tutup={sibuk ? undefined : () => setTambah(false)} tutupLabel={t("Batal", "Cancel")}>
+          <p>
+            {t(
+              "Meja baru mendapat QR tetap sendiri. Cetak QR-nya setelah ditambahkan. Meja tidak bisa dihapus dari halaman ini.",
+              "The new table gets its own permanent QR. Print it after adding. Tables cannot be removed from this page.",
+            )}
+          </p>
+          <Peringatan kode={galat} />
+          <div className="aksiLembar">
+            <button type="button" className="utama" disabled={sibuk} onClick={simpan}>
+              {sibuk ? t("Menambahkan...", "Adding...") : t("Ya, tambah", "Yes, add")}
+            </button>
+          </div>
+        </Lembar>
+      )}
     </div>
   );
 }

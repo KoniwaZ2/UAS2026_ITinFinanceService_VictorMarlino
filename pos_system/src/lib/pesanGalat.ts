@@ -52,6 +52,7 @@ export const PESAN_GALAT: Record<KodeGalat, Teks> = {
     en: "This is the only active admin. Activate another admin before changing this account's role or status.",
   },
   kode_tidak_dikenal: { id: "QR ini tidak dikenal. Scan ulang atau tanya pelayan.", en: "This QR code is not recognised. Scan again or ask a waiter." },
+  meja_maksimal: { id: `Jumlah meja sudah mencapai batas ${BATAS.meja}.`, en: `The table limit of ${BATAS.meja} has been reached.` },
   meja_tidak_aktif: {
     id: "Meja ini belum aktif. Minta pelayan mengaktifkannya, lalu scan ulang QR.",
     en: "This table is not active. Ask a waiter to activate it, then scan the QR again.",

@@ -128,6 +128,7 @@ export type KodeGalat =
   | "akun_tidak_ada"
   | "admin_terakhir"
   | "kode_tidak_dikenal"
+  | "meja_maksimal"
   | "meja_tidak_aktif"
   | "sesi_tertutup"
   | "sesi_penuh"

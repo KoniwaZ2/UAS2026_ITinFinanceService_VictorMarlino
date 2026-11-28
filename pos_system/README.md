@@ -116,6 +116,8 @@ QR meja berisi alamat `<alamat halaman>/meja/<kode_qr>`. Alamat itu diambil dari
 
 1. Masuk sebagai admin.
 2. Buka `http://<IP-LAPTOP>:3000/admin/qr` (atau domain produksi). Jangan buka lewat `localhost`. Halaman akan menampilkan peringatan, dan QR yang dicetak tidak bisa dibuka dari HP.
+Menambah meja juga di halaman ini lewat **Tambah meja** (nomor berikutnya, maksimal 99). Meja tidak bisa dihapus dari aplikasi.
+
 3. Cari nomor meja bila perlu, lalu klik **Cetak**. Tombol ini memanggil `window.print()`. Gaya cetak memakai A4 potret dengan dua kartu per baris.
 4. Meja yang belum diaktifkan tidak bisa dipakai. Pelayan mengaktifkan meja dari halaman pelayan (`/pelayan`, tab Meja, lalu **Aktifkan meja**).
 

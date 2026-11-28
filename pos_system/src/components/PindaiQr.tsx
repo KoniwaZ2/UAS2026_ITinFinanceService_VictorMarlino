@@ -98,7 +98,7 @@ function Kamera() {
       <p role="status">
         {asing
           ? t("QR ini bukan QR meja atau bawa pulang kami.", "This is not one of our table or take away QR codes.")
-          : t("Arahkan kamera ke QR di meja atau QR bawa pulang.", "Point the camera at the table or take away QR.")}
+          : t("Arahkan ke QR dan tunggu beberapa saat, jangan bergerak.", "Point at the QR, wait a moment and hold still.")}
       </p>
     </>
   );

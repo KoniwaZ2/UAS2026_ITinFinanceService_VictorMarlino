@@ -1,5 +1,6 @@
 .aplikasi .alatQr { display: grid; gap: 8px; margin-bottom: 16px; }
 .aplikasi .alatQr .cariSaring { margin: 0; }
+.aplikasi .jumlahMeja { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-weight: 700; }
 .aplikasi .alamatQr { font-size: 13px; overflow-wrap: anywhere; }
 
 .aplikasi .kartuQr { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 12px; }
