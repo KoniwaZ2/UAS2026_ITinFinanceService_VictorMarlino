@@ -80,7 +80,7 @@ export default function FormDaftar({ tujuan, nama }: { tujuan: string | null; na
         </p>
         <KembaliMenu tujuan={tujuan} utama />
         <Link href={tautanAkun("masuk", tujuan)} className="tautan">{t("Ke halaman masuk", "Go to sign in")}</Link>
-        <KirimUlang email={terkirim} tujuan={tujuan} />
+        <KirimUlang email={terkirim} tujuan={tujuan} baruDikirim />
       </LayarAkun>
     );
   }

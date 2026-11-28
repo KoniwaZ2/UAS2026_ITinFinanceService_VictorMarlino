@@ -21,7 +21,7 @@ Buat berkas `.env.local` di folder `pos_system/`. Berkas ini diabaikan Git (`.en
 
 | Nama | Dipakai di | Keterangan |
 |---|---|---|
-| `DATABASE_URL` | `src/lib/db.ts`, `scripts/check-db.mjs` | String koneksi PostgreSQL dari Supabase. Wajib. Koneksi memakai SSL. |
+| `DATABASE_URL` | `src/lib/db.ts`, `scripts/check-db.mjs` | String koneksi **Transaction pooler** Supabase (port `6543`). Wajib. Koneksi memakai SSL. Session pooler cepat habis (`max clients reached`), terutama di Vercel. |
 | `NEXT_PUBLIC_SUPABASE_URL` | `src/lib/supabaseEnv.ts` | URL proyek Supabase. Wajib. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `src/lib/supabaseEnv.ts` | Kunci anon (publishable). Wajib. |
 | `SUPABASE_SERVICE_ROLE_KEY` | `src/lib/supabaseAdmin.ts` | Kunci service role, hanya di server. Wajib untuk membuat dan mengubah akun staf di `/admin/akun`, mengunggah foto menu di `/admin/menu`, dan pendaftaran akun pelanggan. |
