@@ -156,7 +156,7 @@ npm run start
 | `SUPABASE_SERVICE_ROLE_KEY belum diisi` | Muncul saat membuka atau mengubah akun di `/admin/akun`. |
 | Login gagal padahal sandi benar | Baris `public.staf` belum ada, `id`-nya tidak sama dengan `auth.users`, atau `aktif` bernilai false. |
 | Tidak bisa membuka halaman dari HP | Cek IP laptop, jaringan yang sama, dan firewall OS untuk port 3000. |
-| Gambar menu tidak tampil | Kolom `foto` menu berisi path `/menu/...`, dan folder `public/menu` tidak ada di repo. Aplikasi menampilkan ikon gambar sebagai pengganti. |
+| Gambar menu tidak tampil | Kolom `foto` kosong atau menunjuk berkas yang tidak ada. Foto menu awal ada di `public/menu`; foto lain diunggah lewat `/admin/menu`. |
 | QRIS tidak muncul | `MIDTRANS_SERVER_KEY` kosong. |
 | Pendaftaran pelanggan menyebut kunci enkripsi | `KUNCI_ENKRIPSI` kosong atau bukan 32 byte base64. Isi lalu jalankan ulang server. |
 | Pendaftaran pelanggan selalu gagal | Migrasi 5 belum dijalankan, Confirm email nonaktif, atau `SUPABASE_SERVICE_ROLE_KEY` kosong. Lihat log server. |
