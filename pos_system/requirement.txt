@@ -4,8 +4,8 @@
 
 === 1. PERANGKAT LUNAK ===
 
-Node.js     >= 22.0.0    (syarat minimum @supabase/supabase-js; field "engines" di package.json-nya)
-                         TODO verify: belum diuji dengan versi ini
+Node.js     >= 22.18     (npm run setup mengimpor berkas TypeScript langsung)
+SQLite      bawaan Node (node:sqlite), tidak perlu dipasang
 npm         TODO verify: versi tidak dikunci. package-lock.json lockfileVersion 3 (npm 7 atau lebih baru)
 Browser     modern (Chrome, Edge, Firefox, Safari terbaru). Tidak ada versi yang diuji.
 
@@ -16,11 +16,8 @@ Format: paket | spesifikasi di package.json | versi terkunci di package-lock.jso
 next                    16.4.6        | 16.4.6        | Framework (App Router)
 react                   19.3.0        | 19.3.0        | Pustaka UI
 react-dom               19.3.0        | 19.3.0        | Renderer React untuk browser
-postgres                ^4.1.1        | 4.1.1         | Driver PostgreSQL (dipakai src/lib/db.ts)
 @phosphor-icons/react   ^2.1.10       | 2.1.10        | Ikon
 server-only             ^0.0.1        | 0.0.1         | Mencegah modul server dipakai di klien
-@supabase/supabase-js   ^2.119.2      | 2.119.2       | Klien Supabase (Auth, termasuk admin dengan service role)
-@supabase/ssr           ^0.12.7       | 0.12.7        | Sesi Supabase lewat cookie di server dan proxy
 qrcode                  ^1.5.4        | 1.5.4         | Pembuat QR code meja dan bawa pulang (src/components/GambarQr.tsx), keluaran SVG
 jsqr                    ^1.4.0        | 1.4.0         | Pembaca QR dari kamera (src/components/PindaiQr.tsx), berjalan di perangkat
 
@@ -30,7 +27,7 @@ Format: paket | spesifikasi di package.json | versi terkunci di package-lock.jso
 
 @tailwindcss/turbopack  4.3.3         | 4.3.3         | Plugin Tailwind CSS untuk Turbopack
 tailwindcss             4.3.3         | 4.3.3         | CSS utilitas
-@types/node             ^20           | 20.19.43      | Tipe TypeScript untuk Node.js
+@types/node             ^24           | 24.x         | Tipe TypeScript untuk Node.js
 @types/qrcode           ^1.5.6        | 1.5.6         | Tipe TypeScript untuk qrcode
 @types/react            ^19           | 19.3.3        | Tipe TypeScript untuk React
 @types/react-dom        ^19           | 19.3.0        | Tipe TypeScript untuk react-dom
@@ -40,29 +37,25 @@ eslint-config-next      16.4.6        | 16.4.6        | Konfigurasi ESLint untuk
 
 === 4. LAYANAN EKSTERNAL ===
 
-Sudah dipakai: Supabase dan Midtrans (lewat HTTP langsung, tanpa SDK). Yang lain direncanakan, belum dipasang.
-
-Supabase        PostgreSQL terkelola dan Supabase Auth (staf, dan akun pelanggan opsional; perlu SMTP sendiri)
-Midtrans        Pembayaran QRIS (Core API) dan notifikasi pembayaran, langsung ke Vercel tanpa Nginx
-Vercel          Deployment
-Mesin EDC       Pembayaran kartu debit/kredit, di luar aplikasi
+Tidak ada. Versi offline tidak memanggil API luar. Pembayaran QRIS hanya simulasi.
+Mesin EDC (pembayaran kartu) tetap di luar aplikasi.
 
 === 5. VARIABEL LINGKUNGAN ===
 
-Simpan di .env.local (diabaikan Git). Nilai tidak dicantumkan di sini.
+Semua opsional.
 
-DATABASE_URL                    Koneksi PostgreSQL (src/lib/db.ts, scripts/check-db.mjs)
-NEXT_PUBLIC_SUPABASE_URL        URL proyek Supabase
-NEXT_PUBLIC_SUPABASE_ANON_KEY   Kunci publishable/anon
-SUPABASE_SERVICE_ROLE_KEY       Kunci secret/service_role, hanya di server
-MIDTRANS_SERVER_KEY             Server Key Midtrans, hanya di server; kosong berarti QRIS tidak tersedia
-MIDTRANS_IS_PRODUCTION          "true" untuk produksi; selain itu sandbox
-KUNCI_ENKRIPSI                  32 byte base64 (openssl rand -base64 32), untuk nomor HP pelanggan; jangan diganti setelah ada data
+DB_BERKAS                       Berkas database SQLite. Bawaan: data/ayam-kremes.db
+SANDI_ADMIN                     Sandi admin pertama saat npm run setup. Kosong berarti acak.
 
 === 6. PERINTAH ===
 
 npm install
+npm run setup
 npm run dev
 npm run build
 npm run start
 npm run lint
+
+=== 7. ASET ===
+
+Font Bricolage Grotesque dan Plus Jakarta Sans disimpan di src/app/_font (lisensi OFL, berkas LICENSE di folder itu).
