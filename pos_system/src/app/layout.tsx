@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import Notifikasi from "@/src/components/Notifikasi";
 import { SinkronBahasa } from "@/src/lib/bahasa";
 import { NAMA_RESTO, SKRIP_BAHASA } from "@/src/lib/konstanta";
 import "./globals.css";
 import "@/src/components/komponen.css";
 
-const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"] });
-const body = Plus_Jakarta_Sans({ variable: "--font-body", subsets: ["latin"] });
+// Berkas font disimpan di repo agar build dan jalan tanpa internet.
+const display = localFont({ src: "./_font/bricolage-grotesque.woff2", variable: "--font-display", weight: "200 800" });
+const body = localFont({ src: "./_font/plus-jakarta-sans.woff2", variable: "--font-body", weight: "200 800" });
 
 export const metadata: Metadata = {
   title: NAMA_RESTO,
