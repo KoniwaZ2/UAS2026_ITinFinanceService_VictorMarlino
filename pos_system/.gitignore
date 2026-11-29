@@ -45,8 +45,8 @@ next-env.d.ts
 CLAUDE.md
 /.claude/*
 
-# Impaccable
-/.impaccable
-/.gemini
+# Impeccable
+.impeccable/
+.gemini/
 # Design
 DESIGN.md
