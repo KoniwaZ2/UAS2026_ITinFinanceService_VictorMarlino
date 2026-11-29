@@ -1,5 +1,7 @@
 # Ayam Kremes Sedap - POS
 
+Ini versi offline, payment gateway tidak aktif. Semua transaksi dicatat di database lokal (SQLite). Versi online silahkan lihat di https://uas2026-itinfinanceservice-victormarlino.vercel.app (pelanggan) dan https://uas2026-itinfinanceservice-victormarlino.vercel.app/login (staf termasuk admin).
+
 Hanya butuh Node.js 22.18 atau lebih baru. Database (SQLite) sudah bawaan Node.
 Semua perintah dijalankan dari folder `pos_system/`.
 
