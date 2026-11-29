@@ -14,7 +14,7 @@ export const BERANDA: Record<Peran, string> = {
 
 export async function cariStaf(id: string): Promise<Staf | undefined> {
   const [staf] = await sql<Staf[]>`
-    select id, nama, pengguna, peran, aktif from public.staf where id = ${id}
+    select id, nama, pengguna, peran, aktif from staf where id = ${id}
   `;
   return staf;
 }

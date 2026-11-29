@@ -23,7 +23,7 @@ export async function masuk(_sebelum: Hasil | null, formData: FormData): Promise
   try {
     [staf] = await sql<(Staf & { sandi_hash: string })[]>`
       select s.id, s.nama, s.pengguna, s.peran, s.aktif, a.sandi_hash
-      from public.staf s join public.akun a on a.id = s.id
+      from staf s join akun a on a.id = s.id
       where s.pengguna = ${pengguna}
     `;
     if (!staf?.aktif || !(await cocokSandi(sandi, staf.sandi_hash))) return gagal("masuk_gagal");

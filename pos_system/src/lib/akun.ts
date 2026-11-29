@@ -6,7 +6,7 @@ import type { Staf } from "./tipe";
 export async function daftarAkun(): Promise<Staf[]> {
   await wajibStaf("admin");
   const baris = await sql<Staf[]>`
-    select id, nama, pengguna, peran, aktif from public.staf order by aktif desc, nama
+    select id, nama, pengguna, peran, aktif from staf order by aktif desc, nama
   `;
   return [...baris];
 }

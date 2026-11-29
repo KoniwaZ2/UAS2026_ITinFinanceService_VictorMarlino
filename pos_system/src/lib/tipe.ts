@@ -3,7 +3,7 @@ export type Teks = Record<Bahasa, string>;
 export type T = (id: string, en: string) => string;
 
 export type Id = string;
-// postgres.js memberi Date, JSON dari api/ memberi string.
+// Database memberi Date, JSON dari api/ memberi string.
 export type Waktu = Date | string;
 
 export type Peran = "admin" | "pelayan" | "dapur";

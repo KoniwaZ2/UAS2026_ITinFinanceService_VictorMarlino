@@ -33,9 +33,9 @@ export async function tambahAkun(_sebelum: Hasil | null, formData: FormData): Pr
   try {
     const hash = await hashSandi(sandi);
     await sql.begin(async (tx) => {
-      const [{ id }] = await tx<{ id: string }[]>`insert into public.akun (sandi_hash) values (${hash}) returning id`;
+      const [{ id }] = await tx<{ id: string }[]>`insert into akun (sandi_hash) values (${hash}) returning id`;
       await tx`
-        insert into public.staf (id, nama, pengguna, peran)
+        insert into staf (id, nama, pengguna, peran)
         values (${id}, ${nama}, ${pengguna}, ${peran})
       `;
     });
@@ -58,7 +58,7 @@ export async function ubahAkun(id: string, data: DataAkun): Promise<Hasil> {
 
   try {
     const { count } = await sql`
-      update public.staf
+      update staf
       set nama = ${nama}, pengguna = ${pengguna}, peran = ${peran}, aktif = ${aktif}
       where id = ${id}
     `;
@@ -83,9 +83,9 @@ export async function aturSandi(_sebelum: Hasil | null, formData: FormData): Pro
     if (!(await cariStaf(id))) return gagal("akun_tidak_ada");
     const hash = await hashSandi(sandi);
     await sql.begin(async (tx) => {
-      await tx`update public.akun set sandi_hash = ${hash} where id = ${id}`;
+      await tx`update akun set sandi_hash = ${hash} where id = ${id}`;
       // Perangkat yang masih masuk dengan sandi lama dikeluarkan.
-      await tx`delete from public.sesi_masuk where akun_id = ${id}`;
+      await tx`delete from sesi_masuk where akun_id = ${id}`;
     });
   } catch (e) {
     return gagal(kodeGalat("aturSandi", e));

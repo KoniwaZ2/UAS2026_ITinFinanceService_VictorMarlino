@@ -13,14 +13,14 @@ async function pesananSesi(sesiId: Id, tamuId: Id): Promise<PesananTamu[]> {
     sql<Baris[]>`
       select id, nomor, atas_nama as "atasNama", coalesce(tamu_id = ${tamuId}, false) as "milikSaya",
         status, lunas, total, catatan, dibuat_pada
-      from public.v_pesanan
+      from v_pesanan
       where sesi_id = ${sesiId}
       order by nomor
     `,
     sql<(PesananTamu["item"][number] & { pesanan_id: Id })[]>`
       select i.pesanan_id, i.menu_kode, i.nama_id, i.nama_en, i.harga, i.jumlah, i.catatan
-      from public.item_pesanan i
-      join public.pesanan p on p.id = i.pesanan_id
+      from item_pesanan i
+      join pesanan p on p.id = i.pesanan_id
       where p.sesi_id = ${sesiId}
       order by i.id
     `,
@@ -53,7 +53,7 @@ export async function keadaanPelanggan(jalur: Jalur): Promise<KeadaanPelanggan> 
   const { id, meja, kodeAmbil, pax, panggilan, caraBayar } = cari.sesi;
   const [saya, tamu, menu] = await Promise.all([
     tamuSaatIni(jalur.kode, id),
-    sql<{ nama: string }[]>`select nama from public.tamu where sesi_id = ${id} order by dibuat_pada`,
+    sql<{ nama: string }[]>`select nama from tamu where sesi_id = ${id} order by dibuat_pada`,
     menuAktif(),
   ]);
 

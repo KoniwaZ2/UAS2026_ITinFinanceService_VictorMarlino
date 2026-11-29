@@ -1,13 +1,14 @@
-import postgres from "postgres";
+import { berkasDb, buatSql } from "../src/lib/sqlite.ts";
 
-const sql = postgres(process.env.DB_LOKAL ?? "postgres://localhost:5432/ayam_kremes_offline", { max: 1 });
+const sql = buatSql();
 
 try {
-  const [row] = await sql`select current_database() as database, current_user as user`;
-  console.log("Connected:", row);
+  const tabel = await sql`select name from sqlite_master where type = 'table' and name not like 'sqlite_%' order by name`;
+  console.log("Database:", berkasDb());
+  console.log("Tabel:", tabel.map((t) => t.name).join(", ") || "(kosong, jalankan npm run setup)");
 } catch (error) {
   console.error("Connection failed:", error.message);
   process.exitCode = 1;
 } finally {
-  await sql.end();
+  sql.end();
 }

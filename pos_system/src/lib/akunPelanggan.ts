@@ -14,7 +14,7 @@ export async function pelangganSaatIni(): Promise<Pelanggan | null> {
   try {
     const id = await akunSesi("pelanggan");
     if (!id) return null;
-    const [pelanggan] = await sql<Pelanggan[]>`select id, nama from public.pelanggan where id = ${id}`;
+    const [pelanggan] = await sql<Pelanggan[]>`select id, nama from pelanggan where id = ${id}`;
     return pelanggan ?? null;
   } catch (e) {
     unstable_rethrow(e);

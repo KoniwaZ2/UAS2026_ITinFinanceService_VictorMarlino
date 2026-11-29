@@ -33,10 +33,10 @@ export async function daftarPelanggan(formData: FormData): Promise<Hasil> {
     const hash = await hashSandi(sandi);
     const id = await sql.begin(async (tx) => {
       const [akun] = await tx<{ id: Id }[]>`
-        insert into public.akun (email, sandi_hash) values (${email}, ${hash}) returning id
+        insert into akun (email, sandi_hash) values (${email}, ${hash}) returning id
       `;
       await tx`
-        insert into public.pelanggan (id, nama, telepon_terenkripsi)
+        insert into pelanggan (id, nama, telepon_terenkripsi)
         values (${akun.id}, ${nama}, ${enkripsi(telepon, kunci)})
       `;
       return akun.id;
@@ -59,8 +59,8 @@ export async function masukPelanggan(_sebelum: Hasil | null, formData: FormData)
 
   try {
     const [akun] = await sql<{ id: Id; sandi_hash: string }[]>`
-      select a.id, a.sandi_hash from public.akun a
-      join public.pelanggan p on p.id = a.id
+      select a.id, a.sandi_hash from akun a
+      join pelanggan p on p.id = a.id
       where a.email = ${email.data}
     `;
     if (!akun || !(await cocokSandi(sandi, akun.sandi_hash))) return gagal("masuk_pelanggan_gagal");

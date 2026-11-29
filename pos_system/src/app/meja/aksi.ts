@@ -100,20 +100,16 @@ export async function kirimPesanan(jalur: Jalur, isi: IsiPesanan): Promise<Hasil
 
   return sebagaiTamu("kirimPesanan", jalur, (sesi, tamu) =>
     sql.begin(async (tx): Promise<Hasil> => {
-      // Kunci sesi lebih dulu, urutannya sama dengan trigger pesanan dan tutup meja.
-      await tx`select 1 from public.sesi where id = ${sesi.id} for no key update`;
-      // for share: menu tidak bisa ditandai habis atau dihapus sampai pesanan tersimpan.
       const menu = await tx<Pick<Menu, "kode" | "nama_id" | "nama_en" | "harga" | "habis">[]>`
-        select kode, nama_id, nama_en, harga, habis from public.menu
+        select kode, nama_id, nama_en, harga, habis from menu
         where kode in ${tx(kode)} and dihapus_pada is null
-        for share
       `;
       const peta = new Map(menu.map((m) => [m.kode, m]));
       if (peta.size < kode.length) return gagal("menu_tidak_ada");
       if (menu.some((m) => m.habis)) return gagal("menu_habis");
 
       const [{ id }] = await tx<{ id: string }[]>`
-        insert into public.pesanan (sesi_id, tamu_id, atas_nama, catatan)
+        insert into pesanan (sesi_id, tamu_id, atas_nama, catatan)
         values (${sesi.id}, ${tamu.id}, ${tamu.nama}, ${catatan ?? null})
         returning id
       `;
@@ -121,7 +117,7 @@ export async function kirimPesanan(jalur: Jalur, isi: IsiPesanan): Promise<Hasil
         const { nama_id, nama_en, harga } = peta.get(i.kode)!;
         return { pesanan_id: id, menu_kode: i.kode, nama_id, nama_en, harga, jumlah: i.jumlah, catatan: i.catatan ?? null };
       });
-      await tx`insert into public.item_pesanan ${tx(baris)}`;
+      await tx`insert into item_pesanan ${tx(baris)}`;
       return BERHASIL;
     }),
   );
@@ -134,7 +130,7 @@ export async function panggilPelayan(jalur: Jalur, alasan: Panggilan): Promise<H
     if (sesi.meja === null) return gagal("hanya_dine_in");
     // Panggilan yang masih menunggu tidak ditimpa.
     const [baris] = await sql<{ panggilan: Panggilan }[]>`
-      update public.sesi
+      update sesi
       set panggilan = coalesce(panggilan, ${alasan}),
         cara_bayar = case when panggilan is null then null else cara_bayar end
       where id = ${sesi.id} and ditutup_pada is null
@@ -155,17 +151,16 @@ export async function bayarDiKasir(jalur: Jalur, cara: CaraBayar): Promise<Hasil
     if (!batal.ok) return batal;
 
     return sql.begin(async (tx): Promise<Hasil> => {
-      // Kunci sesi agar tagihan tidak dilunasi di antara pemeriksaan dan panggilan.
       const [buka] = await tx`
-        select 1 from public.sesi where id = ${sesi.id} and ditutup_pada is null for no key update
+        select 1 from sesi where id = ${sesi.id} and ditutup_pada is null
       `;
       if (!buka) return gagal("sesi_tertutup");
       const [tagihan] = await tx`
-        select 1 from public.v_pesanan where sesi_id = ${sesi.id} and not lunas and total > 0 limit 1
+        select 1 from v_pesanan where sesi_id = ${sesi.id} and not lunas and total > 0 limit 1
       `;
       if (!tagihan) return gagal("tagihan_kosong");
 
-      await tx`update public.sesi set panggilan = 'bill', cara_bayar = ${cara} where id = ${sesi.id}`;
+      await tx`update sesi set panggilan = 'bill', cara_bayar = ${cara} where id = ${sesi.id}`;
       return BERHASIL;
     });
   });
@@ -176,7 +171,7 @@ export async function mulaiQris(jalur: Jalur): Promise<Hasil> {
     const hasil = await mulaiQrisSesi(sesi.id);
     // Pelanggan beralih ke QRIS, jadi pelayan tidak perlu datang untuk menagih.
     if (hasil.ok) {
-      await sql`update public.sesi set panggilan = null, cara_bayar = null where id = ${sesi.id} and panggilan = 'bill'`;
+      await sql`update sesi set panggilan = null, cara_bayar = null where id = ${sesi.id} and panggilan = 'bill'`;
     }
     return hasil;
   });

@@ -11,11 +11,9 @@ export async function tambahMeja(): Promise<Hasil> {
   await wajibStaf("admin");
   try {
     const penuh = await sql.begin(async (tx) => {
-      // Kunci agar dua penambahan bersamaan tidak mendapat nomor yang sama.
-      await tx`select pg_advisory_xact_lock(hashtext('public.meja.no'))`;
-      const [{ nomor }] = await tx<{ nomor: number }[]>`select coalesce(max(no), 0)::int + 1 as nomor from public.meja`;
+      const [{ nomor }] = await tx<{ nomor: number }[]>`select coalesce(max(no), 0) + 1 as nomor from meja`;
       if (nomor > BATAS.meja) return true;
-      await tx`insert into public.meja (no) values (${nomor})`;
+      await tx`insert into meja (no) values (${nomor})`;
       return false;
     });
     if (penuh) return gagal("meja_maksimal");

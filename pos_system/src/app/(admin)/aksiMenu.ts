@@ -38,14 +38,12 @@ export async function tambahMenu(data: DataMenu): Promise<HasilTambahMenu> {
   let kodeBaru = "";
   const hasil = await simpan("tambahMenu", () =>
     sql.begin(async (tx) => {
-      // Kunci agar dua penambahan bersamaan tidak mendapat nomor yang sama.
-      await tx`select pg_advisory_xact_lock(hashtext('public.menu.kode'))`;
       const [{ nomor }] = await tx<{ nomor: number }[]>`
-        select coalesce(max(split_part(kode, '-', 2)::int), 0) + 1 as nomor
-        from public.menu where kode ~ ${`^${awalan}-[0-9]+$`}
+        select coalesce(max(cast(substr(kode, ${awalan.length + 2}) as integer)), 0) + 1 as nomor
+        from menu where kode glob ${`${awalan}-[0-9]*`}
       `;
       kodeBaru = `${awalan}-${String(nomor).padStart(3, "0")}`;
-      return tx`insert into public.menu ${tx({ ...menu.data, kode: kodeBaru })}`;
+      return tx`insert into menu ${tx({ ...menu.data, kode: kodeBaru })}`;
     }),
   );
   return hasil.ok ? { ok: true, kode: kodeBaru } : hasil;
@@ -59,7 +57,7 @@ export async function ubahMenu(kode: string, data: DataMenu): Promise<Hasil> {
 
   return simpan(
     "ubahMenu",
-    () => sql`update public.menu set ${sql(menu.data)} where kode = ${kode} and dihapus_pada is null`,
+    () => sql`update menu set ${sql(menu.data)} where kode = ${kode} and dihapus_pada is null`,
   );
 }
 
@@ -70,7 +68,7 @@ export async function tandaiHabis(kode: string, habis: boolean): Promise<Hasil> 
 
   return simpan(
     "tandaiHabis",
-    () => sql`update public.menu set habis = ${habis} where kode = ${kode} and dihapus_pada is null`,
+    () => sql`update menu set habis = ${habis} where kode = ${kode} and dihapus_pada is null`,
   );
 }
 
@@ -80,7 +78,7 @@ export async function hapusMenu(kode: string): Promise<Hasil> {
 
   return simpan(
     "hapusMenu",
-    () => sql`update public.menu set dihapus_pada = now() where kode = ${kode} and dihapus_pada is null`,
+    () => sql`update menu set dihapus_pada = now() where kode = ${kode} and dihapus_pada is null`,
   );
 }
 
@@ -88,9 +86,9 @@ export async function hapusMenu(kode: string): Promise<Hasil> {
 const gantiKolomFoto = (kode: string, foto: string | null) =>
   sql.begin(async (tx) => {
     const [lama] = await tx<{ foto: string | null }[]>`
-      select foto from public.menu where kode = ${kode} and dihapus_pada is null for update
+      select foto from menu where kode = ${kode} and dihapus_pada is null
     `;
-    if (lama) await tx`update public.menu set foto = ${foto} where kode = ${kode}`;
+    if (lama) await tx`update menu set foto = ${foto} where kode = ${kode}`;
     return lama;
   });
 
@@ -117,7 +115,7 @@ export async function unggahFoto(kode: string, isian: FormData): Promise<Hasil> 
     const isi = new Uint8Array(await berkas.arrayBuffer());
     const jenis = jenisFoto(isi);
     if (!jenis) return gagal("foto_tidak_valid");
-    const [ada] = await sql`select 1 from public.menu where kode = ${kode} and dihapus_pada is null`;
+    const [ada] = await sql`select 1 from menu where kode = ${kode} and dihapus_pada is null`;
     if (!ada) return gagal("menu_tidak_ada");
 
     const nama = `${kode.replace(/[^\w-]/g, "")}-${randomUUID()}.${jenis.akhiran}`;
