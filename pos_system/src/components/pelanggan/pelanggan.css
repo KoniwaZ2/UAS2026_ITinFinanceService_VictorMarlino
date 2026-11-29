@@ -315,7 +315,8 @@
 }
 
 .aplikasi .namaPanel,
-.aplikasi .alamatPanel { display: none; }
+.aplikasi .alamatPanel,
+.aplikasi .layarAkun .lambangResto { display: none; }
 
 /* Laptop: panel kuning di kiri seperti halaman awal dan masuk. */
 @media (min-width: 900px) {
@@ -329,6 +330,9 @@
   .aplikasi.pelanggan .awal .spanduk h1,
   .aplikasi .namaPanel { position: static; display: block; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; align-self: flex-start; max-width: 8em; margin: 0 0 4px; font-family: var(--font-display), sans-serif; font-size: clamp(3.5rem, 7vw, 6.5rem); font-weight: 800; letter-spacing: -0.02em; line-height: 0.98; }
   .aplikasi .alamatPanel { display: block; align-self: flex-start; margin: 0; }
+  /* Latar disamakan dengan berkas logo, seperti panel beranda. */
+  .aplikasi.pelanggan .layarAkun > .spanduk { background: #ffd025; }
+  .aplikasi .layarAkun .lambangResto { display: block; margin-bottom: 32px; }
   .aplikasi .awal > .isiAwal,
   .aplikasi .pemberitahuan > .isiPemberitahuan { grid-column: 2; grid-row: 1 / span 2; justify-self: center; width: 100%; max-width: 440px; padding: 24px; }
   .aplikasi .awal .kartuResto,

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { Kerangka } from "@/src/components/Kerangka";
 import PilihBahasa from "@/src/components/PilihBahasa";
@@ -19,6 +20,9 @@ export default function LayarAkun({ judul, children }: { judul?: string; childre
         <div className="spanduk">
           <PilihBahasa ringkas />
           <GambarHeader />
+          <span className="lambangResto">
+            <Image src="/assets/brand/Logo.png" alt="" width={1024} height={1024} sizes="(min-width: 900px) 750px, 1px" />
+          </span>
           <p className="namaPanel">{NAMA_RESTO}</p>
           <p className="alamatPanel">{ALAMAT}</p>
         </div>
