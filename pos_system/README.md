@@ -53,3 +53,11 @@ npm test
 ```bash
 npm run setup -- --ulang
 ```
+
+## Lihat hash sandi akun
+
+```bash
+npm run lihat-hash
+```
+
+Menampilkan nama pengguna, peran, dan hash sandi (kolom `akun.sandi_hash`) tiap staf.

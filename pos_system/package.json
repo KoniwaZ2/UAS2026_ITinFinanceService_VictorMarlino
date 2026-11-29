@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "setup": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning scripts/siapkan-db.mjs",
+    "lihat-hash": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning scripts/lihat-hash.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
