@@ -81,7 +81,7 @@ export async function terimaPembayaran(sasaran: SasaranSesi, cara: CaraBayar, ju
     const sesiId = await cariSesiSasaran(sasaran);
     if (!sesiId) return gagal("sesi_tertutup");
     // QRIS yang sudah lunas atau kedaluwarsa diselesaikan dulu; yang masih menunggu ditolak buat_pembayaran.
-    await sinkronQris(sesiId, true);
+    await sinkronQris(sesiId);
 
     const ditutup = await sql.begin(async (tx) => {
       await tx`select public.buat_pembayaran(${sesiId}, ${cara}, ${staf.id}, null, ${jumlah})`;
@@ -225,7 +225,6 @@ export async function tutupPaksa(sasaran: SasaranSesi, alasan: string): Promise<
   return simpan("tutupPaksa", async () => {
     const sesiId = await cariSesiSasaran(sasaran);
     if (!sesiId) return gagal("sesi_tertutup");
-    // Memanggil Midtrans, jadi dijalankan sebelum sesi dikunci.
     const batal = await batalkanQrisSesi(sesiId);
     if (!batal.ok) return batal;
 

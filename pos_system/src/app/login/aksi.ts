@@ -1,10 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { emailStaf } from "@/src/lib/akun";
-import { BERANDA, cariStaf } from "@/src/lib/auth";
+import { BERANDA } from "@/src/lib/auth";
+import { sql } from "@/src/lib/db";
 import { catatGalat, gagal } from "@/src/lib/galat";
-import { klienServer } from "@/src/lib/supabase";
+import { cocokSandi } from "@/src/lib/sandi";
+import { akhiriSesi, mulaiSesi } from "@/src/lib/sesiMasuk";
 import type { Hasil, Staf } from "@/src/lib/tipe";
 import { bacaPengguna } from "@/src/lib/validasi";
 
@@ -18,33 +19,24 @@ export async function masuk(_sebelum: Hasil | null, formData: FormData): Promise
   const pengguna = bacaPengguna(isianPengguna);
   if (!pengguna) return gagal("masuk_gagal");
 
-  const supabase = await klienServer();
-  const { data, error } = await supabase.auth.signInWithPassword({ email: emailStaf(pengguna), password: sandi });
-  if (error) {
-    if (error.status === 429) return gagal("terlalu_sering");
-    if (error.status === 400) return gagal("masuk_gagal");
-    catatGalat("masuk", error);
-    return gagal("layanan_gagal");
-  }
-
-  let staf: Staf | undefined;
+  let staf: (Staf & { sandi_hash: string }) | undefined;
   try {
-    staf = await cariStaf(data.user.id);
+    [staf] = await sql<(Staf & { sandi_hash: string })[]>`
+      select s.id, s.nama, s.pengguna, s.peran, s.aktif, a.sandi_hash
+      from public.staf s join public.akun a on a.id = s.id
+      where s.pengguna = ${pengguna}
+    `;
+    if (!staf?.aktif || !(await cocokSandi(sandi, staf.sandi_hash))) return gagal("masuk_gagal");
+    await mulaiSesi("staf", staf.id);
   } catch (e) {
     catatGalat("masuk", e);
-    await supabase.auth.signOut({ scope: "local" });
     return gagal("layanan_gagal");
-  }
-  if (!staf?.aktif) {
-    await supabase.auth.signOut({ scope: "local" });
-    return gagal("masuk_gagal");
   }
 
   redirect(BERANDA[staf.peran]);
 }
 
 export async function keluar(): Promise<never> {
-  const supabase = await klienServer();
-  await supabase.auth.signOut({ scope: "local" });
+  await akhiriSesi("staf");
   redirect("/login");
 }

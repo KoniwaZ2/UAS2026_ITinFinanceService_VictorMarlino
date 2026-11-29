@@ -7,10 +7,6 @@ export const PESAN_GALAT: Record<KodeGalat, Teks> = {
     id: "Nama pengguna atau sandi tidak cocok. Periksa lagi atau tanya admin.",
     en: "Username or password did not match. Check again or ask an admin.",
   },
-  terlalu_sering: {
-    id: "Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.",
-    en: "Too many attempts. Wait a few minutes, then try again.",
-  },
   data_tidak_valid: { id: "Data tidak terbaca. Muat ulang halaman, lalu coba lagi.", en: "The data could not be read. Reload the page and try again." },
   nama_wajib: { id: "Nama wajib diisi.", en: "Enter a name." },
   nama_terlalu_panjang: { id: "Nama terlalu panjang.", en: "The name is too long." },
@@ -27,10 +23,6 @@ export const PESAN_GALAT: Record<KodeGalat, Teks> = {
     en: "This file could not be read as an image. Choose a JPG, PNG or WebP photo.",
   },
   foto_terlalu_besar: { id: "Ukuran foto masih terlalu besar. Pilih foto lain.", en: "The photo is still too large. Choose another one." },
-  foto_belum_siap: {
-    id: "Penyimpanan foto belum disiapkan. Jalankan migrasi bucket foto-menu di Supabase.",
-    en: "Photo storage is not set up yet. Run the foto-menu bucket migration in Supabase.",
-  },
   foto_gagal: { id: "Foto gagal disimpan. Coba lagi sebentar.", en: "The photo could not be saved. Try again shortly." },
   pengguna_tidak_valid: {
     id: `Nama pengguna ${BATAS.penggunaMin} sampai ${BATAS.penggunaMaks} karakter: huruf, angka, serta titik, garis bawah, atau tanda hubung di tengah.`,
@@ -41,10 +33,6 @@ export const PESAN_GALAT: Record<KodeGalat, Teks> = {
   sandi_tidak_valid: {
     id: `Sandi minimal ${BATAS.sandiMin} karakter, maksimal ${BATAS.sandiMaks}.`,
     en: `Passwords need ${BATAS.sandiMin} to ${BATAS.sandiMaks} characters.`,
-  },
-  sandi_lemah: {
-    id: "Sandi terlalu mudah ditebak. Buat lebih panjang atau campur huruf dan angka.",
-    en: "That password is too easy to guess. Make it longer or mix letters and numbers.",
   },
   akun_tidak_ada: { id: "Akun ini sudah tidak ada. Muat ulang halaman.", en: "This account no longer exists. Reload the page." },
   admin_terakhir: {
@@ -112,38 +100,19 @@ export const PESAN_GALAT: Record<KodeGalat, Teks> = {
     en: "A QRIS payment is still pending. Complete or cancel it first.",
   },
   jumlah_berubah: { id: "Total tagihan sudah berubah. Periksa jumlah terbaru.", en: "The total has changed. Check the new amount." },
-  qris_tidak_tersedia: { id: "QRIS sedang tidak tersedia. Bayar di kasir.", en: "QRIS is not available. Pay at the cashier." },
-  qris_gagal: { id: "QR pembayaran gagal dibuat. Coba lagi atau bayar di kasir.", en: "Could not create the payment QR. Try again or pay at the cashier." },
-  batal_qris_gagal: {
-    id: "QRIS belum bisa dibatalkan. Tunggu sebentar, lalu coba lagi.",
-    en: "The QRIS payment could not be cancelled yet. Wait a moment and try again.",
-  },
-  qris_sudah_dibayar: { id: "Pembayaran QRIS sudah masuk. Periksa tagihan terbaru.", en: "The QRIS payment has arrived. Check the latest bill." },
+  qris_berakhir: { id: "Waktu pembayaran sudah habis atau dibatalkan. Tekan Bayar lagi.", en: "The payment time ran out or was cancelled. Press Pay again." },
+  email_dipakai: { id: "Email ini sudah terdaftar. Masuk saja, atau pakai email lain.", en: "This email is already registered. Sign in, or use another one." },
   email_tidak_valid: { id: "Isi alamat email yang benar.", en: "Enter a valid email address." },
-  email_staf: { id: "Email ini khusus staf. Pakai email pribadi.", en: "This email is for staff only. Use your own email." },
   telepon_tidak_valid: {
     id: "Isi nomor HP 8 sampai 15 angka. Contoh: 081234567890.",
     en: "Enter a phone number of 8 to 15 digits. Example: 081234567890.",
   },
   sandi_tidak_sama: { id: "Kedua sandi belum sama.", en: "The two passwords do not match." },
-  sandi_sama: { id: "Pakai sandi yang berbeda dari sandi lama.", en: "Use a password different from your old one." },
   isian_pelanggan_kosong: { id: "Isi email yang benar dan sandi.", en: "Enter a valid email and your password." },
   masuk_pelanggan_gagal: { id: "Email atau sandi tidak cocok.", en: "Email or password did not match." },
-  email_belum_diverifikasi: {
-    id: "Email belum diverifikasi. Buka tautan di email Anda, lalu masuk lagi.",
-    en: "Your email is not verified yet. Open the link we emailed you, then sign in again.",
-  },
-  pendaftaran_ditutup: {
-    id: "Pendaftaran sedang ditutup. Anda tetap bisa memesan tanpa akun.",
-    en: "Registration is closed for now. You can still order without an account.",
-  },
   kunci_belum_siap: {
-    id: "Pendaftaran belum bisa dipakai karena kunci enkripsi server (KUNCI_ENKRIPSI) belum diatur dengan benar. Anda tetap bisa memesan tanpa akun.",
-    en: "Registration is unavailable because the server encryption key (KUNCI_ENKRIPSI) is not set up correctly. You can still order without an account.",
-  },
-  tautan_tidak_berlaku: {
-    id: "Tautan ini sudah tidak berlaku. Bila email sudah terverifikasi, langsung masuk. Untuk sandi, minta tautan baru.",
-    en: "This link is no longer valid. If your email is already verified, just sign in. For passwords, request a new link.",
+    id: "Pendaftaran belum bisa dipakai karena kunci enkripsi (data/kunci.key) rusak. Anda tetap bisa memesan tanpa akun.",
+    en: "Registration is unavailable because the encryption key (data/kunci.key) is damaged. You can still order without an account.",
   },
   akun_belum_masuk: {
     id: "Anda sudah keluar dari akun. Masuk lagi atau ketik nama untuk bergabung.",

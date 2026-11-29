@@ -1,13 +1,15 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { refresh } from "next/cache";
 import { wajibStaf } from "@/src/lib/auth";
 import { sql } from "@/src/lib/db";
 import { objekFoto } from "@/src/lib/format";
 import { BERHASIL, catatGalat, gagal } from "@/src/lib/galat";
-import { BATAS, BUCKET_FOTO } from "@/src/lib/konstanta";
-import { klienAdmin } from "@/src/lib/supabaseAdmin";
+import { BATAS } from "@/src/lib/konstanta";
+import { folderFoto } from "@/src/lib/penyimpanan";
 import type { DataMenu, Hasil, HasilTambahMenu, Kategori } from "@/src/lib/tipe";
 import { jenisFoto, periksaMenu } from "@/src/lib/validasi";
 
@@ -97,8 +99,7 @@ async function buangObjek(foto: string | null) {
   const nama = foto && objekFoto(foto);
   if (!nama) return;
   try {
-    const { error } = await klienAdmin().storage.from(BUCKET_FOTO).remove([nama]);
-    if (error) catatGalat("buangFoto", error);
+    await rm(path.join(folderFoto, nama), { force: true });
   } catch (e) {
     catatGalat("buangFoto", e);
   }
@@ -119,14 +120,10 @@ export async function unggahFoto(kode: string, isian: FormData): Promise<Hasil> 
     const [ada] = await sql`select 1 from public.menu where kode = ${kode} and dihapus_pada is null`;
     if (!ada) return gagal("menu_tidak_ada");
 
-    const bucket = klienAdmin().storage.from(BUCKET_FOTO);
     const nama = `${kode.replace(/[^\w-]/g, "")}-${randomUUID()}.${jenis.akhiran}`;
-    const { error } = await bucket.upload(nama, isi, { contentType: jenis.mime, cacheControl: "31536000" });
-    if (error) {
-      catatGalat("unggahFoto", error);
-      return gagal(/bucket not found/i.test(error.message) ? "foto_belum_siap" : "foto_gagal");
-    }
-    terunggah = bucket.getPublicUrl(nama).data.publicUrl;
+    await mkdir(folderFoto, { recursive: true });
+    await writeFile(path.join(folderFoto, nama), isi);
+    terunggah = `/foto/${nama}`;
 
     const lama = await gantiKolomFoto(kode, terunggah);
     if (!lama) {

@@ -2,7 +2,6 @@ import "server-only";
 import { cookies } from "next/headers";
 import { sql } from "./db";
 import { menuAktif } from "./menu";
-import { qrisTersedia } from "./midtrans";
 import { sinkronQris } from "./pembayaran";
 import { cariSesi, tamuSaatIni, tamuSesiTertutup } from "./tamu";
 import type { Id, Jalur, KeadaanPelanggan, PesananTamu } from "./tipe";
@@ -83,7 +82,6 @@ export async function keadaanPelanggan(jalur: Jalur): Promise<KeadaanPelanggan> 
     caraBayar,
     pesanan,
     tagihan: pesanan.reduce((n, p) => (p.lunas ? n : n + p.total), 0),
-    qrisTersedia: qrisTersedia(),
     qris,
     menu,
   };

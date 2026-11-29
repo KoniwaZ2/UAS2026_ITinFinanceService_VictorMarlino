@@ -9,7 +9,7 @@ import { ALAMAT, NAMA_RESTO } from "@/src/lib/konstanta";
 import { GambarHeader, LogoResto } from "./Merek";
 import "./pelanggan.css";
 
-export const tautanAkun = (halaman: "masuk" | "daftar" | "lupa-sandi", tujuan: string | null) =>
+export const tautanAkun = (halaman: "masuk" | "daftar", tujuan: string | null) =>
   `/pelanggan/${halaman}${tujuan ? `?kembali=${encodeURIComponent(tujuan)}` : ""}`;
 
 // Kerangka halaman akun pelanggan, tata letaknya mengikuti halaman pemberitahuan.

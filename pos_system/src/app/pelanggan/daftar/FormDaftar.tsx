@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { fokusGalat, Isian, IsianSandi, Peringatan } from "@/src/components/Formulir";
 import { AkunMasuk } from "@/src/components/pelanggan/BarisAkun";
-import KirimUlang from "@/src/components/pelanggan/KirimUlang";
 import LayarAkun, { KembaliMenu, tautanAkun } from "@/src/components/pelanggan/LayarAkun";
 import { useBahasa } from "@/src/lib/bahasa";
 import { BATAS } from "@/src/lib/konstanta";
@@ -14,19 +13,17 @@ import { daftarPelanggan } from "../aksi";
 
 const ISIAN: Partial<Record<KodeGalat, "email" | "nama" | "telepon" | "sandi" | "ulang">> = {
   email_tidak_valid: "email",
-  email_staf: "email",
+  email_dipakai: "email",
   nama_wajib: "nama",
   nama_terlalu_panjang: "nama",
   telepon_tidak_valid: "telepon",
   sandi_tidak_valid: "sandi",
-  sandi_lemah: "sandi",
   sandi_tidak_sama: "ulang",
 };
 
 export default function FormDaftar({ tujuan, nama }: { tujuan: string | null; nama: string | null }) {
   const { t } = useBahasa();
   const { sibuk, galat, setGalat, jalankan } = useAksi();
-  const [terkirim, setTerkirim] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const letak = galat ? ISIAN[galat] : undefined;
   const galatDi = (isian: typeof letak) => (isian === letak ? (galat ?? undefined) : undefined);
@@ -40,7 +37,6 @@ export default function FormDaftar({ tujuan, nama }: { tujuan: string | null; na
     const isi = form.current;
     return () => {
       isi?.reset();
-      setTerkirim(null);
       setGalat(null);
     };
   }, [nama, setGalat]);
@@ -48,10 +44,7 @@ export default function FormDaftar({ tujuan, nama }: { tujuan: string | null; na
   function kirim(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    jalankan(
-      () => daftarPelanggan(data),
-      () => setTerkirim(String(data.get("email")).trim()),
-    );
+    jalankan(() => daftarPelanggan(data));
   }
 
   if (nama) {
@@ -59,28 +52,6 @@ export default function FormDaftar({ tujuan, nama }: { tujuan: string | null; na
       <LayarAkun judul={t("Anda sudah masuk", "You are signed in")}>
         <AkunMasuk nama={nama} />
         <KembaliMenu tujuan={tujuan} utama />
-      </LayarAkun>
-    );
-  }
-
-  if (terkirim) {
-    return (
-      <LayarAkun judul={t("Periksa email Anda", "Check your email")}>
-        <p role="status">
-          {t(
-            `Bila ${terkirim} belum terdaftar, tautan verifikasi sudah dikirim ke sana. Periksa juga folder spam.`,
-            `If ${terkirim} is not registered yet, a verification link has been sent there. Check your spam folder too.`,
-          )}
-        </p>
-        <p>
-          {t(
-            "Buka email itu, lalu kembali ke menu ini dan masuk. Sementara itu Anda tetap bisa memesan dengan mengetik nama.",
-            "Open that email, then come back to this menu and sign in. Meanwhile you can still order by typing your name.",
-          )}
-        </p>
-        <KembaliMenu tujuan={tujuan} utama />
-        <Link href={tautanAkun("masuk", tujuan)} className="tautan">{t("Ke halaman masuk", "Go to sign in")}</Link>
-        <KirimUlang email={terkirim} tujuan={tujuan} baruDikirim />
       </LayarAkun>
     );
   }

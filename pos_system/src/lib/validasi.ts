@@ -1,4 +1,4 @@
-import { BATAS, DOMAIN_EMAIL_STAF, KATEGORI, MAKS_PAX, SUB } from "./konstanta";
+import { BATAS, KATEGORI, MAKS_PAX, SUB } from "./konstanta";
 import type { DataMenu, IsiPesanan, Jalur, Kategori, KodeGalat, Periode, Peran } from "./tipe";
 
 const POLA_PENGGUNA = /^[a-z0-9]+([._-][a-z0-9]+)*$/;
@@ -11,7 +11,6 @@ const POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const POLA_TELEPON = /^\+?\d{8,15}$/;
 // Hanya halaman menu di aplikasi ini, agar tidak bisa dipakai untuk mengalihkan ke tempat lain.
 const POLA_TUJUAN = /^\/(meja|bawa-pulang)\/[A-Za-z0-9_-]{32,128}$/;
-const POLA_TOKEN_EMAIL = /^[A-Za-z0-9_-]{16,256}$/;
 
 type Periksa<T> = { data: T } | { galat: KodeGalat };
 
@@ -97,13 +96,9 @@ export function bacaPengguna(nilai: unknown): string | null {
 export const tujuanSah = (nilai: unknown): string | null =>
   typeof nilai === "string" && POLA_TUJUAN.test(nilai) ? nilai : null;
 
-export const tokenEmailSah = (nilai: unknown): nilai is string => typeof nilai === "string" && POLA_TOKEN_EMAIL.test(nilai);
-
 export function periksaEmail(nilai: unknown): Periksa<string> {
   const email = teks(nilai).toLowerCase();
   if (email.length > BATAS.email || !POLA_EMAIL.test(email)) return { galat: "email_tidak_valid" };
-  const domain = email.slice(email.lastIndexOf("@") + 1).replace(/\.+$/, "");
-  if (domain === DOMAIN_EMAIL_STAF || domain.endsWith(`.${DOMAIN_EMAIL_STAF}`)) return { galat: "email_staf" };
   return { data: email };
 }
 

@@ -4,6 +4,8 @@ export const NAMA_RESTO = "Ayam Kremes Sedap";
 // Alamat sementara, ganti dengan alamat asli.
 export const ALAMAT = "Jl. Contoh No. 1, Jakarta";
 export const MAKS_PAX = 8;
+// Lama hitung mundur QRIS simulasi.
+export const MENIT_QRIS = 15;
 
 export const KATEGORI: Record<Kategori, Teks> = {
   makanan: { id: "Makanan", en: "Food" },
@@ -28,15 +30,10 @@ export const SUB: Partial<Record<Kategori, Simpul[]>> = {
   ],
 };
 
-export const BUCKET_FOTO = "foto-menu";
-
 export const KUNCI_BAHASA = "bahasa";
 
 // Berjalan di <head> sebelum halaman digambar. Atribut data-tunggu dilepas oleh SinkronBahasa.
 export const SKRIP_BAHASA = `try{if(localStorage.getItem("${KUNCI_BAHASA}")==="en"){var d=document.documentElement;d.lang="en";d.setAttribute("data-tunggu","")}}catch(e){}`;
-
-// Supabase Auth butuh email; staf hanya mengenal nama pengguna.
-export const DOMAIN_EMAIL_STAF = "staf.ayamkremes.local";
 
 export const BATAS = {
   meja: 99,

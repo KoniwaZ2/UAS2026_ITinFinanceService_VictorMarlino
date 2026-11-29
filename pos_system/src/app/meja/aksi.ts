@@ -6,7 +6,7 @@ import { pelangganSaatIni } from "@/src/lib/akunPelanggan";
 import { sql } from "@/src/lib/db";
 import { BERHASIL, catatGalat, gagal } from "@/src/lib/galat";
 import { BATAS, MAKS_PAX } from "@/src/lib/konstanta";
-import { batalkanQrisSesi, mulaiQrisSesi } from "@/src/lib/pembayaran";
+import { batalkanQrisSesi, konfirmasiQrisSesi, mulaiQrisSesi } from "@/src/lib/pembayaran";
 import { cariSesi, daftarkanTamu, type HasilCari, type SesiTerbuka, tamuSaatIni } from "@/src/lib/tamu";
 import type { CaraBayar, Hasil, IsiPesanan, Jalur, KodeGalat, Menu, Panggilan, Tamu } from "@/src/lib/tipe";
 import { jalurSah, periksaNamaTamu, periksaPesanan } from "@/src/lib/validasi";
@@ -180,6 +180,11 @@ export async function mulaiQris(jalur: Jalur): Promise<Hasil> {
     }
     return hasil;
   });
+}
+
+// Simulasi: pernyataan pelanggan langsung dianggap lunas.
+export async function konfirmasiBayar(jalur: Jalur): Promise<Hasil> {
+  return sebagaiTamu("konfirmasiBayar", jalur, (sesi) => konfirmasiQrisSesi(sesi.id));
 }
 
 export async function batalkanQris(jalur: Jalur): Promise<Hasil> {

@@ -1,11 +1,27 @@
--- Butuh PostgreSQL 15 atau lebih baru. Trigger penguncian mengandalkan isolasi READ COMMITTED (bawaan).
+-- Skema PostgreSQL lokal. Dipasang oleh `npm run setup`. Butuh PostgreSQL 15 atau lebih baru. Trigger penguncian mengandalkan isolasi READ COMMITTED (bawaan).
 
 create function public.kode_acak() returns text
 language sql volatile set search_path = ''
 as $$ select replace(gen_random_uuid()::text, '-', '') $$;
 
+-- Kredensial untuk staf dan pelanggan. Staf masuk dengan staf.pengguna, jadi emailnya kosong.
+create table public.akun (
+  id uuid primary key default gen_random_uuid(),
+  email text unique check (email = lower(email)),
+  sandi_hash text not null
+);
+
+-- Sesi masuk. Yang disimpan hanya hash token di cookie.
+create table public.sesi_masuk (
+  token_hash text primary key,
+  akun_id uuid not null references public.akun (id) on delete cascade,
+  kedaluwarsa timestamptz not null
+);
+
+create index sesi_masuk_akun on public.sesi_masuk (akun_id);
+
 create table public.staf (
-  id uuid primary key references auth.users (id) on delete cascade,
+  id uuid primary key references public.akun (id) on delete cascade,
   nama text not null check (btrim(nama) <> ''),
   pengguna text not null unique check (pengguna <> '' and pengguna = lower(pengguna) and pengguna !~ '\s'),
   peran text not null check (peran in ('admin', 'pelayan', 'dapur')),
@@ -71,12 +87,12 @@ create table public.pembayaran (
   metode text not null check (metode in ('qris', 'tunai', 'kartu')),
   jumlah integer not null check (jumlah > 0),
   status text not null default 'menunggu' check (status in ('menunggu', 'lunas', 'gagal', 'kedaluwarsa')),
-  midtrans_order_id text unique,
+  kode_transaksi text unique,
   diterima_oleh uuid references public.staf (id),
   dibuat_pada timestamptz not null default now(),
   lunas_pada timestamptz,
   unique (id, sesi_id),
-  constraint pembayaran_midtrans_hanya_qris check (metode = 'qris' or midtrans_order_id is null),
+  constraint pembayaran_kode_hanya_qris check (metode = 'qris' or kode_transaksi is null),
   constraint pembayaran_waktu_lunas check ((status = 'lunas') = (lunas_pada is not null)),
   constraint pembayaran_penerima check (metode = 'qris' or status <> 'lunas' or diterima_oleh is not null)
 );
@@ -117,9 +133,8 @@ create table public.item_pesanan (
 
 create index item_pesanan_pesanan on public.item_pesanan (pesanan_id);
 
--- security definer: penghapusan dari auth.users dijalankan peran yang tidak bisa membaca staf.
 create function public.jaga_admin_terakhir() returns trigger
-language plpgsql security definer set search_path = ''
+language plpgsql set search_path = ''
 as $$
 begin
   if old.peran = 'admin' and old.aktif
@@ -241,7 +256,7 @@ create function public.buat_pembayaran(
   p_sesi_id uuid,
   p_metode text,
   p_diterima_oleh uuid default null,
-  p_midtrans_order_id text default null,
+  p_kode_transaksi text default null,
   p_jumlah_diharapkan integer default null
 ) returns public.pembayaran
 language plpgsql set search_path = ''
@@ -277,11 +292,11 @@ begin
     raise exception 'jumlah_berubah';
   end if;
 
-  insert into public.pembayaran (sesi_id, metode, jumlah, status, midtrans_order_id, diterima_oleh)
+  insert into public.pembayaran (sesi_id, metode, jumlah, status, kode_transaksi, diterima_oleh)
   values (
     p_sesi_id, p_metode, v_jumlah,
     case when p_metode = 'qris' then 'menunggu' else 'lunas' end,
-    p_midtrans_order_id, p_diterima_oleh
+    p_kode_transaksi, p_diterima_oleh
   )
   returning * into v_bayar;
 
@@ -312,31 +327,10 @@ where sesi_ditutup_pada is null
   and status <> 'diantar'
   and (jenis = 'dine_in' or lunas);
 
--- Tanpa policy: anon dan authenticated tidak mendapat akses. Server memakai pemilik tabel.
-alter table public.staf enable row level security;
-alter table public.menu enable row level security;
-alter table public.meja enable row level security;
-alter table public.sesi enable row level security;
-alter table public.tamu enable row level security;
-alter table public.pembayaran enable row level security;
-alter table public.pesanan enable row level security;
-alter table public.item_pesanan enable row level security;
-
-revoke all on
-  public.staf, public.menu, public.meja, public.sesi, public.tamu,
-  public.pembayaran, public.pesanan, public.item_pesanan,
-  public.v_pesanan, public.v_pesanan_dapur
-from anon, authenticated;
-
-revoke all on sequence public.pesanan_nomor_seq, public.item_pesanan_id_seq from anon, authenticated;
-
-revoke execute on function
-  public.kode_acak(),
-  public.jaga_admin_terakhir(),
-  public.jaga_kode_meja(),
-  public.jaga_sesi(),
-  public.jaga_tamu(),
-  public.jaga_pesanan(),
-  public.jaga_pembayaran(),
-  public.buat_pembayaran(uuid, text, uuid, text, integer)
-from public, anon, authenticated;
+-- Akun pelanggan opsional. Nomor HP dienkripsi oleh server (AES-256-GCM) sebelum disimpan.
+create table public.pelanggan (
+  id uuid primary key references public.akun (id) on delete cascade,
+  nama text not null check (nama = btrim(nama) and length(nama) between 1 and 60),
+  telepon_terenkripsi text not null check (telepon_terenkripsi <> ''),
+  dibuat_pada timestamptz not null default now()
+);

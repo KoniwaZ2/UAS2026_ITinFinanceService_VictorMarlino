@@ -50,3 +50,6 @@ CLAUDE.md
 .gemini/
 # Design
 DESIGN.md
+
+# database lokal: kunci enkripsi dan foto unggahan
+/data/
