@@ -195,6 +195,7 @@
 .aplikasi .bidangQr { display: grid; place-items: center; width: min(280px, 100% - 24px); aspect-ratio: 1; margin: 12px auto; }
 .aplikasi .bidangQr > p,
 .aplikasi .bidangQr > div { display: grid; justify-items: center; align-content: center; gap: 12px; width: 100%; height: 100%; padding: 20px; border: 2px dashed var(--kontrol); border-radius: var(--radius-input); }
+.aplikasi .bidangQr .gambarQr { width: min(180px, 100%); }
 .aplikasi .jumlahSlip { display: grid; padding: 10px 14px 12px; border-top: 2px dashed var(--garis); }
 .aplikasi .jumlahSlip span { color: var(--redup); font-size: 13px; }
 .aplikasi .jumlahSlip strong { font-family: var(--font-display), system-ui, sans-serif; font-size: 2rem; font-weight: 800; line-height: 1.2; }

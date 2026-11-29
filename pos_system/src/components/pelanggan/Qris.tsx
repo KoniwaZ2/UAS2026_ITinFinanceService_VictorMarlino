@@ -1,7 +1,7 @@
 "use client";
 
-import { QrCodeIcon } from "@phosphor-icons/react";
 import { useSyncExternalStore } from "react";
+import GambarQr from "@/src/components/GambarQr";
 import { useBahasa } from "@/src/lib/bahasa";
 import { rupiah } from "@/src/lib/format";
 import type { QrisMenunggu } from "@/src/lib/tipe";
@@ -43,7 +43,8 @@ export default function Qris({ qris }: { qris: QrisMenunggu }) {
           <p role="status">{t("Waktu pembayaran sudah habis.", "The payment time has run out.")}</p>
         ) : (
           <div>
-            <QrCodeIcon size={160} aria-hidden />
+            {/* Isinya teks biasa, bukan kode QRIS yang bisa dibayar. */}
+            <GambarQr isi={`SIMULASI QRIS - bukan pembayaran asli - ${rupiah(qris.jumlah)}`} label={t("Contoh kode QR", "Sample QR code")} />
             <p>{t("Simulasi. Tidak ada uang yang berpindah.", "Simulation. No money is transferred.")}</p>
           </div>
         )}
