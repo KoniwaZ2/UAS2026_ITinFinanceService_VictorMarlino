@@ -1,3 +1,4 @@
+# BEDA: data transaksi restoran (praktikum: transaksi umum Pertemuan 8)
 """Dataset transaksi restoran sintetis untuk deteksi fraud. Seed tetap -> hasil reproducible."""
 import numpy as np, pandas as pd
 from umum import CSV, KELUARAN  # BEDA: lokasi file diatur di umum.py
@@ -26,6 +27,7 @@ gagal = np.where(is_fraud, rng.poisson(1.6, N), rng.poisson(.08, N))
 durasi = np.where(is_fraud, rng.gamma(4, 30, N), rng.gamma(4, 12, N))   # rata-rata ~120 vs ~48 menit
 
 # fraud "samar": 25% fraud mirip transaksi normal (agar tidak trivial)
+# BEDA: praktikum juga menyamarkan perangkat, umur akun, dan jarak
 stealth = is_fraud & (rng.random(N) < .25)
 jumlah[stealth] = amount_normal[stealth].round(-2); gagal[stealth] = 0
 durasi[stealth] = rng.gamma(4, 12, stealth.sum())     # BEDA

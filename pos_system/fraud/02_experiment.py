@@ -4,15 +4,18 @@ from umum import KELUARAN, bagi_data, latih, rule  # BEDA: baca data, split, atu
 df, Xtr, Xte, ytr, yte = bagi_data()   # split 70/30 stratified
 res = {}
 # 1. Rule-based
+# BEDA: aturan restoran, lihat ATURAN di umum.py
 r = rule(Xte).astype(int)
 tn,fp,fn,tp = confusion_matrix(yte,r).ravel(); res["rule"]=dict(tp=int(tp),fp=int(fp),fn=int(fn),tn=int(tn),prec=tp/(tp+fp),rec=tp/(tp+fn))
 # 2. Isolation forest (unsupervised, fit on train without labels)
+# BEDA: GBM dilatih di sini bersama Isolation Forest, parameternya sama dengan praktikum
 iso, gbm = latih(Xtr, ytr)
 s_iso = -iso.score_samples(Xte)
 res["iso_prauc"]=average_precision_score(yte,s_iso); res["iso_roc"]=roc_auc_score(yte,s_iso)
 # 3. Supervised GBM
 s_gbm = gbm.predict_proba(Xte)[:,1]
 res["gbm_prauc"]=average_precision_score(yte,s_gbm); res["gbm_roc"]=roc_auc_score(yte,s_gbm)
+# BEDA: hanya judul komentar yang dirapikan, bobot 0,5/0,2/0,3 sama
 # 4. Hybrid: blend rank score
 from scipy.stats import rankdata
 hyb = 0.5*rankdata(s_gbm)/len(s_gbm) + 0.2*rankdata(s_iso)/len(s_iso) + 0.3*r
@@ -44,12 +47,14 @@ from sklearn.inspection import permutation_importance
 # BEDA: data uji hanya 15.000 baris, jadi sampel dibatasi sebanyak data uji
 sub = np.random.default_rng(0).choice(len(Xte), min(20000, len(Xte)), replace=False)
 pi = permutation_importance(gbm, Xte.iloc[sub], yte[sub], scoring="average_precision", n_repeats=3, random_state=0, n_jobs=-1)
+# BEDA: nama kolom diambil dari Xte karena X dibuat di umum.py
 res["imp"]=dict(sorted(zip(Xte.columns, pi.importances_mean.round(4).tolist()), key=lambda kv:-kv[1])[:6])
 # PR points for chart: precision at recall 0.8
 for name,s in (("gbm",s_gbm),("iso",s_iso),("hyb",hyb)):
     p,rc,_ = precision_recall_curve(yte,s); res[f"{name}_prec_at_rec80"]=float(p[rc>=.8].max())
 print(json.dumps(res,indent=1,default=float))
 HASIL = KELUARAN / "hasil.json"  # BEDA: disimpan di fraud/keluaran/
+# BEDA: lokasi hasil.json di fraud/keluaran/
 json.dump(res,open(HASIL,"w"),default=float,indent=1)
 
 # ---- tambahan: hybrid, kapasitas review, latency ----

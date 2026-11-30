@@ -22,6 +22,7 @@ ATURAN = {
     "di luar jam 10.00-22.00": lambda d: (d.jam < 10) | (d.jam >= 22),
 }
 
+# BEDA: praktikum: (amount_vs_avg>5 & new_beneficiary) | txn_count_1h>=4 | (failed_login>=3 & new_device)
 def rule(d): return np.logical_or.reduce([aturan(d) for aturan in ATURAN.values()])
 
 def siapkan_fitur(df):
