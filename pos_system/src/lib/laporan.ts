@@ -5,6 +5,9 @@ import type { HariLaporan, JenisSesi, Laporan, MenuTerjual, MetodeBayar, Periode
 import { periodeSah, tanggalSah } from "./validasi";
 
 const ZONA = "Asia/Jakarta";
+// WIB tidak mengenal daylight saving, jadi selisihnya tetap.
+const KE_WIB = "+7 hours";
+const awalHari = (tanggalWib: string) => new Date(`${tanggalWib}T00:00:00+07:00`);
 
 // Tanggal kalender dihitung dalam UTC agar tidak bergantung pada zona server.
 const tanggal = (tahun: number, bulan: number, hari: number) =>
@@ -49,37 +52,37 @@ export async function laporanPenjualan(periodeMasukan: unknown, acuanMasukan: un
   const { mulai, selesai } = rentang(periode, acuan);
 
   // Satu snapshot agar total, rincian, dan daftar menu tidak berselisih saat ada pembayaran masuk.
-  const [bayar, pesanan, menu] = await sql.begin("isolation level repeatable read read only", (tx) => {
+  const [bayar, pesanan, menu] = await sql.begin((tx) => {
     // Untuk kueri dengan alias pembayaran "b".
-    const hariBayar = () => tx`to_char(b.lunas_pada at time zone ${ZONA}::text, 'YYYY-MM-DD')`;
+    const hariBayar = () => tx`date(b.lunas_pada, ${KE_WIB})`;
     const lunasDalamRentang = () => tx`
       b.status = 'lunas'
-      and b.lunas_pada >= (${mulai}::text::date)::timestamp at time zone ${ZONA}::text
-      and b.lunas_pada < (${selesai}::text::date + 1)::timestamp at time zone ${ZONA}::text
+      and b.lunas_pada >= ${awalHari(mulai)}
+      and b.lunas_pada < ${awalHari(geserAcuan("harian", selesai, 1))}
     `;
 
     return Promise.all([
       tx<{ tanggal: string; metode: MetodeBayar; pendapatan: number }[]>`
-        select ${hariBayar()} as tanggal, b.metode, sum(b.jumlah)::float8 as pendapatan
-        from public.pembayaran b
+        select ${hariBayar()} as tanggal, b.metode, sum(b.jumlah) as pendapatan
+        from pembayaran b
         where ${lunasDalamRentang()}
         group by 1, 2
       `,
       tx<{ tanggal: string; jenis: JenisSesi; jumlah: number }[]>`
-        select ${hariBayar()} as tanggal, s.jenis, count(*)::int as jumlah
-        from public.pembayaran b
-        join public.pesanan p on p.pembayaran_id = b.id
-        join public.sesi s on s.id = p.sesi_id
+        select ${hariBayar()} as tanggal, s.jenis, count(*) as jumlah
+        from pembayaran b
+        join pesanan p on p.pembayaran_id = b.id
+        join sesi s on s.id = p.sesi_id
         where ${lunasDalamRentang()}
         group by 1, 2
       `,
       tx<MenuTerjual[]>`
         select m.kode, m.nama_id, m.nama_en, m.kategori,
-          sum(i.jumlah)::int as porsi, sum(i.harga * i.jumlah)::float8 as pendapatan
-        from public.pembayaran b
-        join public.pesanan p on p.pembayaran_id = b.id
-        join public.item_pesanan i on i.pesanan_id = p.id
-        join public.menu m on m.kode = i.menu_kode
+          sum(i.jumlah) as porsi, sum(i.harga * i.jumlah) as pendapatan
+        from pembayaran b
+        join pesanan p on p.pembayaran_id = b.id
+        join item_pesanan i on i.pesanan_id = p.id
+        join menu m on m.kode = i.menu_kode
         where ${lunasDalamRentang()}
         group by m.kode
         order by porsi desc, pendapatan desc, m.nama_id

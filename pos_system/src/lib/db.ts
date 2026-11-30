@@ -1,17 +1,11 @@
 import "server-only";
-import postgres from "postgres";
+import { buatSql, type Sql } from "./sqlite";
 
-const connectionString = process.env.DATABASE_URL;
+export type { TransactionSql } from "./sqlite";
 
-if (!connectionString) {
-  throw new Error("DATABASE_URL is not set. Add it to .env.local.");
-}
+// Reuse one connection across hot reloads.
+const globalForDb = globalThis as unknown as { sql?: Sql };
 
-// Reuse one client across hot reloads so dev mode doesn't exhaust the pooler.
-const globalForDb = globalThis as unknown as { sql?: postgres.Sql };
-
-// Transaction pooler Supabase tidak mendukung prepared statement. Koneksi menganggur dilepas agar jatah pooler tidak habis.
-export const sql =
-  globalForDb.sql ?? postgres(connectionString, { ssl: "require", max: 5, prepare: false, idle_timeout: 20 });
+export const sql = globalForDb.sql ?? buatSql();
 
 if (process.env.NODE_ENV !== "production") globalForDb.sql = sql;

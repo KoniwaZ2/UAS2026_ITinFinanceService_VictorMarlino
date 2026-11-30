@@ -5,7 +5,6 @@ import { startTransition, useActionState, useEffect, useLayoutEffect, useRef, us
 import { aman, fokusGalat, Isian, IsianSandi, Peringatan } from "@/src/components/Formulir";
 import { AkunMasuk } from "@/src/components/pelanggan/BarisAkun";
 import PindaiQr from "@/src/components/PindaiQr";
-import KirimUlang from "@/src/components/pelanggan/KirimUlang";
 import LayarAkun, { KembaliMenu, tautanAkun } from "@/src/components/pelanggan/LayarAkun";
 import { useBahasa } from "@/src/lib/bahasa";
 import { BATAS } from "@/src/lib/konstanta";
@@ -19,7 +18,6 @@ export default function FormMasuk({ tujuan, nama }: { tujuan: string | null; nam
     null,
   );
   const [email, setEmail] = useState("");
-  const [dikirim, setDikirim] = useState("");
   const form = useRef<HTMLFormElement>(null);
   const galat = hasil && !hasil.ok ? hasil.galat : null;
 
@@ -33,7 +31,6 @@ export default function FormMasuk({ tujuan, nama }: { tujuan: string | null; nam
     return () => {
       isi?.reset();
       setEmail("");
-      setDikirim("");
     };
   }, [nama]);
 
@@ -59,7 +56,6 @@ export default function FormMasuk({ tujuan, nama }: { tujuan: string | null; nam
           e.preventDefault();
           if (mengirim) return;
           const data = new FormData(e.currentTarget);
-          setDikirim(email);
           startTransition(() => kirim(data));
         }}
       >
@@ -81,10 +77,8 @@ export default function FormMasuk({ tujuan, nama }: { tujuan: string | null; nam
           {mengirim ? t("Memeriksa...", "Checking...") : t("Masuk", "Sign in")}
         </button>
       </form>
-      {!mengirim && galat === "email_belum_diverifikasi" && <KirimUlang email={dikirim} tujuan={tujuan} />}
       <p className="tautanAkun">
         <Link href={tautanAkun("daftar", tujuan)} className="tautan">{t("Buat akun baru", "Create an account")}</Link>
-        <Link href={tautanAkun("lupa-sandi", tujuan)} className="tautan">{t("Lupa sandi?", "Forgot password?")}</Link>
       </p>
       <KembaliMenu tujuan={tujuan} />
     </LayarAkun>

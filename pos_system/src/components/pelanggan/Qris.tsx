@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
+import GambarQr from "@/src/components/GambarQr";
 import { useBahasa } from "@/src/lib/bahasa";
 import { rupiah } from "@/src/lib/format";
 import type { QrisMenunggu } from "@/src/lib/tipe";
@@ -22,10 +23,7 @@ function useSisaDetik(sampai: string) {
 export default function Qris({ qris }: { qris: QrisMenunggu }) {
   const { t } = useBahasa();
   const sisa = useSisaDetik(qris.kedaluwarsaPada);
-  const [gagal, setGagal] = useState<string | null>(null);
-  const [muat, setMuat] = useState(0);
   const habis = sisa === 0;
-  const gambarGagal = qris.qrUrl !== null && gagal === qris.qrUrl;
 
   return (
     <div className="slipQris">
@@ -42,36 +40,13 @@ export default function Qris({ qris }: { qris: QrisMenunggu }) {
 
       <div className="bidangQr">
         {habis ? (
-          <p role="status">
-            {t("QR sudah kedaluwarsa. Sedang memeriksa pembayaran.", "This QR code has expired. Checking the payment.")}
-          </p>
-        ) : qris.qrUrl === null ? (
-          <p role="status">{t("Gambar QR sedang diambil. Dicoba lagi otomatis.", "Fetching the QR image. Retrying automatically.")}</p>
-        ) : gambarGagal ? (
-          <div>
-            <p role="alert">{t("Gambar QR gagal dimuat.", "The QR image could not be loaded.")}</p>
-            <button
-              type="button"
-              className="garis"
-              onClick={() => {
-                setGagal(null);
-                setMuat(muat + 1);
-              }}
-            >
-              {t("Muat lagi", "Reload image")}
-            </button>
-          </div>
+          <p role="status">{t("Waktu pembayaran sudah habis.", "The payment time has run out.")}</p>
         ) : (
-          // Gambar dari Midtrans, tidak lewat pengoptimal gambar.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={muat}
-            src={qris.qrUrl}
-            alt={t(`Kode QRIS untuk membayar ${rupiah(qris.jumlah)}`, `QRIS code to pay ${rupiah(qris.jumlah)}`)}
-            width={280}
-            height={280}
-            onError={() => setGagal(qris.qrUrl)}
-          />
+          <div>
+            {/* Isinya teks biasa, bukan kode QRIS yang bisa dibayar. */}
+            <GambarQr isi={`SIMULASI QRIS - bukan pembayaran asli - ${rupiah(qris.jumlah)}`} label={t("Contoh kode QR", "Sample QR code")} />
+            <p>{t("Simulasi. Tidak ada uang yang berpindah.", "Simulation. No money is transferred.")}</p>
+          </div>
         )}
       </div>
 

@@ -1,11 +1,11 @@
 "use server";
 
 import { refresh } from "next/cache";
-import type { TransactionSql } from "postgres";
 import { wajibStaf } from "@/src/lib/auth";
-import { sql } from "@/src/lib/db";
+import { sql, type TransactionSql } from "@/src/lib/db";
 import { BERHASIL, catatGalat, gagal } from "@/src/lib/galat";
 import { batalkanQrisSesi, sinkronQris, tutupBilaSelesai } from "@/src/lib/pembayaran";
+import { buatPembayaran } from "@/src/lib/tagihan";
 import type { CaraBayar, Hasil, HasilBawaPulang, Id, KodeGalat, Panggilan, SasaranSesi } from "@/src/lib/tipe";
 import { kodeQrSah, paxSah, periksaAlasan, uuidSah } from "@/src/lib/validasi";
 
@@ -22,7 +22,7 @@ function kodeGalat(konteks: string, e: unknown): KodeGalat {
     return message;
   }
   if (code === "23505" && constraint_name === "sesi_satu_terbuka_per_meja") return "meja_sudah_aktif";
-  if (code === "23503" && constraint_name === "sesi_meja_no_fkey") return "meja_tidak_ada";
+  if (message === "meja_tidak_ada") return "meja_tidak_ada";
   catatGalat(konteks, e);
   return "layanan_gagal";
 }
@@ -39,14 +39,14 @@ async function simpan(konteks: string, jalankan: () => Promise<Hasil>): Promise<
   return hasil;
 }
 
-// Sesi harus sudah dikunci agar hitungan tidak berubah sebelum dipakai.
+// Panggil di dalam transaksi agar hitungan tidak berubah sebelum dipakai.
 async function hitungPesanan(tx: TransactionSql, sesiId: Id) {
   const [hitung] = await tx<{ jumlah: number; belumLunas: number; belumDiantar: number; menunggu: boolean }[]>`
-    select count(*)::int as jumlah,
-      (count(*) filter (where not lunas and total > 0))::int as "belumLunas",
-      (count(*) filter (where status <> 'diantar'))::int as "belumDiantar",
-      exists (select 1 from public.pembayaran where sesi_id = ${sesiId} and status = 'menunggu') as menunggu
-    from public.v_pesanan where sesi_id = ${sesiId}
+    select count(*) as jumlah,
+      count(*) filter (where not lunas and total > 0) as "belumLunas",
+      count(*) filter (where status <> 'diantar') as "belumDiantar",
+      exists (select 1 from pembayaran where sesi_id = ${sesiId} and status = 'menunggu') as menunggu
+    from v_pesanan where sesi_id = ${sesiId}
   `;
   return hitung;
 }
@@ -62,10 +62,10 @@ async function cariSesiSasaran(sasaran: SasaranSesi): Promise<Id | undefined> {
   const dari = (sasaran ?? {}) as { meja?: unknown; kodeQr?: unknown };
   let sesi: { id: Id } | undefined;
   if (mejaSah(dari.meja)) {
-    [sesi] = await sql<{ id: Id }[]>`select id from public.sesi where meja_no = ${dari.meja} and ditutup_pada is null`;
+    [sesi] = await sql<{ id: Id }[]>`select id from sesi where meja_no = ${dari.meja} and ditutup_pada is null`;
   } else if (kodeQrSah(dari.kodeQr)) {
     [sesi] = await sql<{ id: Id }[]>`
-      select id from public.sesi where jenis = 'take_away' and kode_qr = ${dari.kodeQr} and ditutup_pada is null
+      select id from sesi where jenis = 'take_away' and kode_qr = ${dari.kodeQr} and ditutup_pada is null
     `;
   }
   return sesi?.id;
@@ -80,12 +80,12 @@ export async function terimaPembayaran(sasaran: SasaranSesi, cara: CaraBayar, ju
   return simpan("terimaPembayaran", async () => {
     const sesiId = await cariSesiSasaran(sasaran);
     if (!sesiId) return gagal("sesi_tertutup");
-    // QRIS yang sudah lunas atau kedaluwarsa diselesaikan dulu; yang masih menunggu ditolak buat_pembayaran.
-    await sinkronQris(sesiId, true);
+    // QRIS yang kedaluwarsa diselesaikan dulu; yang masih menunggu ditolak buatPembayaran.
+    await sinkronQris(sesiId);
 
     const ditutup = await sql.begin(async (tx) => {
-      await tx`select public.buat_pembayaran(${sesiId}, ${cara}, ${staf.id}, null, ${jumlah})`;
-      await tx`update public.sesi set panggilan = null, cara_bayar = null where id = ${sesiId} and panggilan = 'bill'`;
+      await buatPembayaran(tx, { sesiId, metode: cara, diterimaOleh: staf.id, jumlahDiharapkan: jumlah });
+      await tx`update sesi set panggilan = null, cara_bayar = null where id = ${sesiId} and panggilan = 'bill'`;
       return tutupBilaSelesai(tx, sesiId);
     });
     return { ok: true, ditutup };
@@ -108,7 +108,7 @@ export async function aktifkanMeja(meja: number, pax: number): Promise<Hasil> {
 
   return simpan("aktifkanMeja", async () => {
     await sql`
-      insert into public.sesi (jenis, meja_no, pax, dibuka_oleh)
+      insert into sesi (jenis, meja_no, pax, dibuka_oleh)
       values ('dine_in', ${meja}, ${pax}, ${staf.id})
     `;
     return BERHASIL;
@@ -121,7 +121,7 @@ export async function ubahPax(meja: number, pax: number): Promise<Hasil> {
   if (!paxSah(pax)) return gagal("pax_tidak_valid");
 
   return simpan("ubahPax", async () => {
-    const { count } = await sql`update public.sesi set pax = ${pax} where meja_no = ${meja} and ditutup_pada is null`;
+    const { count } = await sql`update sesi set pax = ${pax} where meja_no = ${meja} and ditutup_pada is null`;
     return count ? BERHASIL : gagal("meja_tidak_aktif");
   });
 }
@@ -132,9 +132,8 @@ export async function tutupMeja(meja: number): Promise<Hasil> {
 
   return simpan("tutupMeja", () =>
     sql.begin(async (tx): Promise<Hasil> => {
-      // Kunci sesi agar tidak ada pesanan atau tamu baru di antara pemeriksaan dan penutupan.
       const [sesi] = await tx<{ id: Id }[]>`
-        select id from public.sesi where meja_no = ${meja} and ditutup_pada is null for no key update
+        select id from sesi where meja_no = ${meja} and ditutup_pada is null
       `;
       if (!sesi) return gagal("meja_tidak_aktif");
 
@@ -143,7 +142,7 @@ export async function tutupMeja(meja: number): Promise<Hasil> {
       if (alasan) return gagal(alasan);
 
       await tx`
-        update public.sesi
+        update sesi
         set ditutup_pada = now(), panggilan = null, cara_bayar = null,
           alasan_tutup = ${hitung.jumlah ? null : "tanpa_pesanan"}
         where id = ${sesi.id}
@@ -157,9 +156,9 @@ export async function buatBawaPulang(): Promise<HasilBawaPulang> {
   const staf = await wajibStaf("pelayan");
   let kode: string;
   try {
-    // kode_qr diisi trigger.
     const [sesi] = await sql<{ kode_qr: string }[]>`
-      insert into public.sesi (jenis, pax, dibuka_oleh) values ('take_away', 1, ${staf.id}) returning kode_qr
+      insert into sesi (jenis, pax, dibuka_oleh, kode_qr)
+      values ('take_away', 1, ${staf.id}, lower(hex(randomblob(16)))) returning kode_qr
     `;
     kode = sesi.kode_qr;
   } catch (e) {
@@ -177,16 +176,15 @@ export async function batalkanBawaPulang(kode: string): Promise<Hasil> {
   return simpan("batalkanBawaPulang", () =>
     sql.begin(async (tx): Promise<Hasil> => {
       const [sesi] = await tx<{ id: Id }[]>`
-        select id from public.sesi
+        select id from sesi
         where jenis = 'take_away' and kode_qr = ${kode} and ditutup_pada is null
-        for no key update
       `;
       if (!sesi) return gagal("sesi_tertutup");
 
-      const [ada] = await tx`select 1 from public.pesanan where sesi_id = ${sesi.id} limit 1`;
+      const [ada] = await tx`select 1 from pesanan where sesi_id = ${sesi.id} limit 1`;
       if (ada) return gagal("sesi_ada_pesanan");
 
-      await tx`update public.sesi set ditutup_pada = now(), alasan_tutup = 'dibatalkan' where id = ${sesi.id}`;
+      await tx`update sesi set ditutup_pada = now(), alasan_tutup = 'dibatalkan' where id = ${sesi.id}`;
       return BERHASIL;
     }),
   );
@@ -199,9 +197,8 @@ export async function tutupBawaPulang(kode: string): Promise<Hasil> {
   return simpan("tutupBawaPulang", () =>
     sql.begin(async (tx): Promise<Hasil> => {
       const [sesi] = await tx<{ id: Id }[]>`
-        select id from public.sesi
+        select id from sesi
         where jenis = 'take_away' and kode_qr = ${kode} and ditutup_pada is null
-        for no key update
       `;
       if (!sesi) return gagal("sesi_tertutup");
 
@@ -210,7 +207,7 @@ export async function tutupBawaPulang(kode: string): Promise<Hasil> {
       const alasan = hitung.jumlah === 0 ? "pesanan_belum_selesai" : alasanTolakTutup(hitung);
       if (alasan) return gagal(alasan);
 
-      await tx`update public.sesi set ditutup_pada = now(), panggilan = null, cara_bayar = null where id = ${sesi.id}`;
+      await tx`update sesi set ditutup_pada = now(), panggilan = null, cara_bayar = null where id = ${sesi.id}`;
       return BERHASIL;
     }),
   );
@@ -225,18 +222,17 @@ export async function tutupPaksa(sasaran: SasaranSesi, alasan: string): Promise<
   return simpan("tutupPaksa", async () => {
     const sesiId = await cariSesiSasaran(sasaran);
     if (!sesiId) return gagal("sesi_tertutup");
-    // Memanggil Midtrans, jadi dijalankan sebelum sesi dikunci.
     const batal = await batalkanQrisSesi(sesiId);
     if (!batal.ok) return batal;
 
     return sql.begin(async (tx): Promise<Hasil> => {
-      const [buka] = await tx`select 1 from public.sesi where id = ${sesiId} and ditutup_pada is null for no key update`;
+      const [buka] = await tx`select 1 from sesi where id = ${sesiId} and ditutup_pada is null`;
       if (!buka) return gagal("sesi_tertutup");
       // Pelanggan bisa saja membuat QRIS baru setelah pembatalan di atas.
       if ((await hitungPesanan(tx, sesiId)).menunggu) return gagal("pembayaran_menunggu");
 
       await tx`
-        update public.sesi
+        update sesi
         set ditutup_pada = now(), panggilan = null, cara_bayar = null,
           alasan_tutup = ${`paksa oleh ${staf.pengguna}: ${isian.data}`}
         where id = ${sesiId}
@@ -252,18 +248,16 @@ export async function tandaiDiantar(id: Id): Promise<Hasil> {
 
   return simpan("tandaiDiantar", () =>
     sql.begin(async (tx): Promise<Hasil> => {
-      // Sesi dikunci sebelum pesanan, urutannya sama dengan buat_pembayaran.
       const [sesi] = await tx<{ id: Id }[]>`
-        select s.id from public.sesi s
-        join public.pesanan p on p.sesi_id = s.id
+        select s.id from sesi s
+        join pesanan p on p.sesi_id = s.id
         where p.id = ${id}
-        for no key update of s
       `;
       if (!sesi) return gagal("status_pesanan_berubah");
       const { count } = await tx`
-        update public.pesanan p set status = 'diantar'
+        update pesanan as p set status = 'diantar'
         where p.id = ${id} and p.status = 'siap'
-          and exists (select 1 from public.v_pesanan_dapur d where d.id = p.id)
+          and exists (select 1 from v_pesanan_dapur d where d.id = p.id)
       `;
       if (!count) return gagal("status_pesanan_berubah");
       return { ok: true, ditutup: await tutupBilaSelesai(tx, sesi.id) };
@@ -280,17 +274,15 @@ export async function tanganiPanggilan(meja: number, panggilan: Panggilan, caraB
 
   return simpan("tanganiPanggilan", () =>
     sql.begin(async (tx): Promise<Hasil> => {
-      // Kunci sesi agar tidak ada pesanan baru di antara pemeriksaan tagihan dan pengosongan.
       const [sesi] = await tx<{ id: Id }[]>`
-        select id from public.sesi
+        select id from sesi
         where meja_no = ${meja} and ditutup_pada is null
           and panggilan = ${panggilan} and cara_bayar is not distinct from ${caraBayar}
-        for no key update
       `;
       if (!sesi) return gagal("panggilan_berubah");
       if (panggilan === "bill" && (await hitungPesanan(tx, sesi.id)).belumLunas > 0) return gagal("belum_dibayar");
 
-      await tx`update public.sesi set panggilan = null, cara_bayar = null where id = ${sesi.id}`;
+      await tx`update sesi set panggilan = null, cara_bayar = null where id = ${sesi.id}`;
       return BERHASIL;
     }),
   );

@@ -2,7 +2,7 @@
 
 import { CaretDownIcon, CaretUpIcon, CashRegisterIcon, CreditCardIcon, MoneyIcon, QrCodeIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { batalkanQris, bayarDiKasir, mulaiQris } from "@/src/app/meja/aksi";
+import { batalkanQris, bayarDiKasir, konfirmasiBayar, mulaiQris } from "@/src/app/meja/aksi";
 import { Peringatan } from "@/src/components/Formulir";
 import Lembar from "@/src/components/Lembar";
 import { beriTahu } from "@/src/components/Notifikasi";
@@ -51,12 +51,12 @@ export default function LayarBayar({ data, jalur, judul, berhasil }: Props) {
   const [ganti, setGanti] = useState(false);
   const [dibatalkan, setDibatalkan] = useState(false);
   const { sibuk, galat, setGalat, jalankan } = useAksi();
-  const [aksi, setAksi] = useState<"qris" | "batal" | "panggil">("qris");
+  const [aksi, setAksi] = useState<"qris" | "bayar" | "batal" | "panggil">("qris");
   const penandaMetode = useMeluncur<HTMLDivElement>();
 
   const dinein = jalur.jenis === "dine_in";
   const dipanggil = data.panggilan === "bill" && data.caraBayar === cara;
-  const online = data.qrisTersedia && metode === "online";
+  const online = metode === "online";
   const belumLunas = data.pesanan.filter((p) => !p.lunas);
   const menunggu = data.tagihan > 0 ? data.qris : null;
 
@@ -74,6 +74,17 @@ export default function LayarBayar({ data, jalur, judul, berhasil }: Props) {
     setAksi("qris");
     setBerakhir(false);
     jalankan(() => mulaiQris(jalur));
+  }
+
+  function sudahBayar() {
+    setAksi("bayar");
+    // Agar layar tidak menampilkan "QR tidak berlaku" setelah lunas.
+    setDibatalkan(true);
+    jalankan(async () => {
+      const hasil = await konfirmasiBayar(jalur);
+      if (!hasil.ok) setDibatalkan(false);
+      return hasil;
+    });
   }
 
   function batalkan() {
@@ -126,17 +137,11 @@ export default function LayarBayar({ data, jalur, judul, berhasil }: Props) {
         {kepala}
         <main id="isi">
           <section className="tungguQris">
-            <h2>{t("Scan untuk membayar", "Scan to pay")}</h2>
+            <h2>{t("Selesaikan pembayaran", "Complete your payment")}</h2>
             <Qris qris={menunggu} />
             <p role="status">
               <strong>{t("Menunggu pembayaran.", "Waiting for payment.")}</strong>{" "}
-              {t("Layar ini berganti sendiri setelah lunas.", "This screen updates by itself once paid.")}
-            </p>
-            <p className="redup">
-              {t(
-                "Membayar dari HP ini? Simpan tangkapan layar, lalu unggah di aplikasi bank atau dompet digital.",
-                "Paying from this phone? Take a screenshot, then upload it in your bank or e-wallet app.",
-              )}
+              {t("Tekan Saya sudah bayar sebelum waktunya habis.", "Press I have paid before the time runs out.")}
             </p>
             {menunggu.jumlah !== data.tagihan && (
               <p className="alasan">
@@ -157,6 +162,9 @@ export default function LayarBayar({ data, jalur, judul, berhasil }: Props) {
         </main>
 
         <div className="panelBayar">
+          <button type="button" className="utama lebar" disabled={sibuk} onClick={sudahBayar}>
+            {sibuk && aksi === "bayar" ? t("Memeriksa...", "Checking...") : t("Saya sudah bayar", "I have paid")}
+          </button>
           <div className="duaAksi">
             <button type="button" className="garis" disabled={sibuk} onClick={batalkan}>
               {sibuk && aksi === "batal" ? t("Membatalkan...", "Cancelling...") : t("Batalkan QRIS", "Cancel QRIS")}
@@ -208,37 +216,35 @@ export default function LayarBayar({ data, jalur, judul, berhasil }: Props) {
               </p>
             )}
 
-            {data.qrisTersedia && (
-              <section className="blok">
-                <h2>{t("Metode pembayaran", "Payment method")}</h2>
-                <div ref={penandaMetode} className="metode meluncur">
-                  <button
-                    type="button"
-                    aria-pressed={online}
-                    disabled={sibuk}
-                    onClick={() => {
-                      setGalat(null);
-                      setMetode("online");
-                    }}
-                  >
-                    <span><QrCodeIcon size={24} aria-hidden /></span>
-                    {t("Pembayaran online (QRIS)", "Online payment (QRIS)")}
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={!online}
-                    disabled={sibuk}
-                    onClick={() => {
-                      setGalat(null);
-                      setMetode("kasir");
-                    }}
-                  >
-                    <span><CashRegisterIcon size={24} aria-hidden /></span>
-                    {t("Bayar di kasir", "Pay at the cashier")}
-                  </button>
-                </div>
-              </section>
-            )}
+            <section className="blok">
+              <h2>{t("Metode pembayaran", "Payment method")}</h2>
+              <div ref={penandaMetode} className="metode meluncur">
+                <button
+                  type="button"
+                  aria-pressed={online}
+                  disabled={sibuk}
+                  onClick={() => {
+                    setGalat(null);
+                    setMetode("online");
+                  }}
+                >
+                  <span><QrCodeIcon size={24} aria-hidden /></span>
+                  {t("Pembayaran online (QRIS)", "Online payment (QRIS)")}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={!online}
+                  disabled={sibuk}
+                  onClick={() => {
+                    setGalat(null);
+                    setMetode("kasir");
+                  }}
+                >
+                  <span><CashRegisterIcon size={24} aria-hidden /></span>
+                  {t("Bayar di kasir", "Pay at the cashier")}
+                </button>
+              </div>
+            </section>
 
             <section className="blok">
               {online ? (
@@ -247,7 +253,7 @@ export default function LayarBayar({ data, jalur, judul, berhasil }: Props) {
                     <QrCodeIcon size={24} aria-hidden />
                     QRIS
                   </h2>
-                  <p>{t("Scan dengan aplikasi bank atau dompet digital. QR muncul setelah menekan Bayar.", "Scan with your bank or e-wallet app. The QR code appears after you press Pay.")}</p>
+                  <p>{t("Simulasi pembayaran. Setelah menekan Bayar, tekan Saya sudah bayar untuk melunasi.", "Simulated payment. After pressing Pay, press I have paid to settle the bill.")}</p>
                 </>
               ) : (
                 <>
@@ -305,7 +311,7 @@ export default function LayarBayar({ data, jalur, judul, berhasil }: Props) {
           {data.tagihan > 0 &&
             (online ? (
               <button type="button" className="utama lebar" disabled={sibuk} onClick={bayarOnline}>
-                {sibuk && aksi === "qris" ? t("Membuat QR...", "Creating QR...") : t("Bayar", "Pay")}
+                {sibuk && aksi === "qris" ? t("Menyiapkan...", "Preparing...") : t("Bayar", "Pay")}
               </button>
             ) : (
               <button type="button" className="utama lebar" disabled={dipanggil || sibuk} onClick={panggil}>

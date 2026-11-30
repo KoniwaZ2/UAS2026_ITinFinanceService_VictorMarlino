@@ -11,18 +11,15 @@ export async function pesananTerbuka(sumber: "v_pesanan" | "v_pesanan_dapur"): P
   const baris = await sql<Baris[]>`
     select p.id, p.nomor, p.meja_no as meja, p.atas_nama as "atasNama", p.status, p.lunas, p.total, p.catatan, p.dibuat_pada,
       case when p.jenis = 'take_away' then ${urutanAmbil()} end as urutan,
-      coalesce(
-        (
-          select json_agg(json_build_object(
-            'menu_kode', i.menu_kode, 'nama_id', i.nama_id, 'nama_en', i.nama_en,
-            'harga', i.harga, 'jumlah', i.jumlah, 'catatan', i.catatan
-          ) order by i.id)
-          from public.item_pesanan i where i.pesanan_id = p.id
-        ),
-        '[]'
+      (
+        select json_group_array(json_object(
+          'menu_kode', i.menu_kode, 'nama_id', i.nama_id, 'nama_en', i.nama_en,
+          'harga', i.harga, 'jumlah', i.jumlah, 'catatan', i.catatan
+        ) order by i.id)
+        from item_pesanan i where i.pesanan_id = p.id
       ) as item
-    from public.${sql(sumber)} p
-    join public.sesi s on s.id = p.sesi_id
+    from ${sql(sumber)} p
+    join sesi s on s.id = p.sesi_id
     where p.sesi_ditutup_pada is null
     order by p.nomor
   `;

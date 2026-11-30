@@ -3,7 +3,7 @@ export type Teks = Record<Bahasa, string>;
 export type T = (id: string, en: string) => string;
 
 export type Id = string;
-// postgres.js memberi Date, JSON dari api/ memberi string.
+// Database memberi Date, JSON dari api/ memberi string.
 export type Waktu = Date | string;
 
 export type Peran = "admin" | "pelayan" | "dapur";
@@ -95,7 +95,7 @@ export type Pembayaran = {
   metode: MetodeBayar;
   jumlah: number;
   status: StatusBayar;
-  midtrans_order_id: string | null;
+  kode_transaksi: string | null;
   diterima_oleh: Id | null;
   dibuat_pada: Waktu;
   lunas_pada: Waktu | null;
@@ -107,7 +107,6 @@ export type DataAkun = Pick<Staf, "nama" | "pengguna" | "peran" | "aktif">;
 export type KodeGalat =
   | "isian_kosong"
   | "masuk_gagal"
-  | "terlalu_sering"
   | "data_tidak_valid"
   | "nama_wajib"
   | "nama_terlalu_panjang"
@@ -118,13 +117,11 @@ export type KodeGalat =
   | "menu_tidak_ada"
   | "foto_tidak_valid"
   | "foto_terlalu_besar"
-  | "foto_belum_siap"
   | "foto_gagal"
   | "pengguna_tidak_valid"
   | "pengguna_dipakai"
   | "peran_tidak_valid"
   | "sandi_tidak_valid"
-  | "sandi_lemah"
   | "akun_tidak_ada"
   | "admin_terakhir"
   | "kode_tidak_dikenal"
@@ -155,21 +152,14 @@ export type KodeGalat =
   | "belum_dibayar"
   | "pembayaran_menunggu"
   | "jumlah_berubah"
-  | "qris_tidak_tersedia"
-  | "qris_gagal"
-  | "batal_qris_gagal"
-  | "qris_sudah_dibayar"
+  | "qris_berakhir"
   | "email_tidak_valid"
-  | "email_staf"
   | "telepon_tidak_valid"
   | "sandi_tidak_sama"
-  | "sandi_sama"
   | "isian_pelanggan_kosong"
   | "masuk_pelanggan_gagal"
-  | "email_belum_diverifikasi"
-  | "pendaftaran_ditutup"
+  | "email_dipakai"
   | "kunci_belum_siap"
-  | "tautan_tidak_berlaku"
   | "akun_belum_masuk"
   | "layanan_gagal";
 
@@ -201,8 +191,7 @@ export type PesananTamu = {
 // meja terisi untuk dine_in, kodeAmbil untuk take_away.
 type Tempat = { meja: number | null; kodeAmbil: string | null };
 
-// qrUrl null berarti gambar QR belum bisa diambil; polling akan mencoba lagi.
-export type QrisMenunggu = { qrUrl: string | null; jumlah: number; kedaluwarsaPada: string };
+export type QrisMenunggu = { jumlah: number; kedaluwarsaPada: string };
 
 export type KeadaanPelanggan =
   | { keadaan: "tidak_dikenal" }
@@ -219,7 +208,6 @@ export type KeadaanPelanggan =
       caraBayar: CaraBayar | null;
       pesanan: PesananTamu[];
       tagihan: number;
-      qrisTersedia: boolean;
       qris: QrisMenunggu | null;
       menu: MenuPelanggan[];
     });

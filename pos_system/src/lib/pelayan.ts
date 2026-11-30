@@ -8,7 +8,7 @@ import { urutanAmbil } from "./tamu";
 import type { CaraBayar, DataPelayan, Id, Panggilan, PesananStaf } from "./tipe";
 
 // Untuk kueri dengan alias sesi "s".
-const qrisMenunggu = () => sql`(select b.jumlah from public.pembayaran b where b.sesi_id = s.id and b.status = 'menunggu')`;
+const qrisMenunggu = () => sql`(select b.jumlah from pembayaran b where b.sesi_id = s.id and b.status = 'menunggu')`;
 
 const ringkas = (pesanan: PesananStaf[]) => ({
   jumlahPesanan: pesanan.length,
@@ -35,9 +35,9 @@ export async function daftarPelayan(): Promise<DataPelayan> {
     >`
       select m.no, m.kode_qr, s.id as sesi_id, s.pax, s.panggilan, s.cara_bayar, s.dibuka_pada,
         ${qrisMenunggu()} as qris,
-        array(select t.nama from public.tamu t where t.sesi_id = s.id order by t.dibuat_pada) as tamu
-      from public.meja m
-      left join public.sesi s on s.meja_no = m.no and s.ditutup_pada is null
+        (select json_group_array(t.nama order by t.dibuat_pada) from tamu t where t.sesi_id = s.id) as tamu
+      from meja m
+      left join sesi s on s.meja_no = m.no and s.ditutup_pada is null
       order by m.no
     `,
     sql<
@@ -52,8 +52,8 @@ export async function daftarPelayan(): Promise<DataPelayan> {
       }[]
     >`
       select s.kode_qr, s.dibuka_pada, s.panggilan, s.cara_bayar, ${urutanAmbil()} as urutan, ${qrisMenunggu()} as qris,
-        (select t.nama from public.tamu t where t.sesi_id = s.id limit 1) as nama
-      from public.sesi s
+        (select t.nama from tamu t where t.sesi_id = s.id limit 1) as nama
+      from sesi s
       where s.jenis = 'take_away' and s.ditutup_pada is null
       order by s.dibuka_pada
     `,

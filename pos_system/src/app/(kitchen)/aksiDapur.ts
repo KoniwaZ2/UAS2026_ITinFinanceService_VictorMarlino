@@ -15,9 +15,9 @@ export async function majukanPesanan(id: Id, ke: StatusDapur): Promise<Hasil> {
   let berubah: number;
   try {
     const { count } = await sql`
-      update public.pesanan p set status = ${ke}
+      update pesanan as p set status = ${ke}
       where p.id = ${id} and p.status = ${ke === "dimasak" ? "baru" : "dimasak"}
-        and exists (select 1 from public.v_pesanan_dapur d where d.id = p.id)
+        and exists (select 1 from v_pesanan_dapur d where d.id = p.id)
     `;
     berubah = count;
   } catch (e) {
