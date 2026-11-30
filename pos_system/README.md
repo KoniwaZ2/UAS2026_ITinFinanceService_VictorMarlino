@@ -63,3 +63,33 @@ npm run lihat-hash
 ```
 
 Menampilkan nama pengguna, peran, dan hash sandi (kolom `akun.sandi_hash`) tiap staf.
+
+## Deteksi fraud (Python)
+
+Butuh Python 3. Buat venv sekali saja, lalu aktifkan.
+
+macOS:
+
+```bash
+python3 -m venv fraud/.venv
+source fraud/.venv/bin/activate
+```
+
+Windows (PowerShell):
+
+```powershell
+python -m venv fraud\.venv
+fraud\.venv\Scripts\Activate.ps1
+```
+
+Pasang paket, lalu jalankan berurutan:
+
+```bash
+pip install -r requirement.txt
+python fraud/01_generate_dataset.py
+python fraud/02_experiment.py
+python fraud/03_charts.py
+python fraud/04_cek_restoran.py
+```
+
+Hasil ada di `fraud/keluaran/`.
