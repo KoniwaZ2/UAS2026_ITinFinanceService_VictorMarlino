@@ -58,6 +58,8 @@ npm run setup -- --ulang
 
 ## Lihat hash sandi akun
 
+UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP). Pasal 35 dan Pasal 39
+
 ```bash
 npm run lihat-hash
 ```
@@ -98,22 +100,22 @@ Hasil ada di `fraud/keluaran/`.
 
 Di kode, tiap perbedaan ditandai komentar `# BEDA:`.
 
-| Bagian | Praktikum | Versi restoran |
-| --- | --- | --- |
-| Jumlah data | 200.000 baris, fraud 0,5% | 50.000 baris, fraud 1% |
-| Kanal | QRIS, Transfer, E-Wallet, Kartu | qris, tunai, kartu |
-| Nominal tengah (normal / fraud) | Rp60 rb / Rp540 rb | Rp90 rb / Rp400 rb |
-| Jam fraud | lebih sering dini hari | lebih sering di luar 10.00-22.00 |
-| Fitur dibuang | umur akun, perangkat baru, penerima baru, jarak | - |
-| Fitur pengganti | login gagal | pembayaran gagal atau kedaluwarsa |
-| Fitur baru | - | durasi meja sampai lunas, jumlah porsi |
-| Rasio nominal | terhadap rata-rata pelanggan | terhadap rata-rata semua transaksi |
-| Aturan nominal | lebih dari 5x rata-rata dan penerima baru | lebih dari 3x rata-rata |
-| Aturan gagal | login gagal 3x dan perangkat baru | pembayaran gagal 3x |
-| Aturan jam | tidak ada | di luar jam 10.00-22.00 |
-| Permutation importance | 20.000 baris uji | semua 15.000 baris uji |
-| Grafik | titik aturan angka tetap, sumbu Y dipotong | dihitung dari data, tidak dipotong |
-| Susunan berkas | 3 skrip | tambah `umum.py` dan `04_cek_restoran.py` |
-| Transaksi nyata | tidak ada | dari database restoran |
+| Bagian                          | Praktikum                                       | Versi restoran                            |
+| ------------------------------- | ----------------------------------------------- | ----------------------------------------- |
+| Jumlah data                     | 200.000 baris, fraud 0,5%                       | 50.000 baris, fraud 1%                    |
+| Kanal                           | QRIS, Transfer, E-Wallet, Kartu                 | qris, tunai, kartu                        |
+| Nominal tengah (normal / fraud) | Rp60 rb / Rp540 rb                              | Rp90 rb / Rp400 rb                        |
+| Jam fraud                       | lebih sering dini hari                          | lebih sering di luar 10.00-22.00          |
+| Fitur dibuang                   | umur akun, perangkat baru, penerima baru, jarak | -                                         |
+| Fitur pengganti                 | login gagal                                     | pembayaran gagal atau kedaluwarsa         |
+| Fitur baru                      | -                                               | durasi meja sampai lunas, jumlah porsi    |
+| Rasio nominal                   | terhadap rata-rata pelanggan                    | terhadap rata-rata semua transaksi        |
+| Aturan nominal                  | lebih dari 5x rata-rata dan penerima baru       | lebih dari 3x rata-rata                   |
+| Aturan gagal                    | login gagal 3x dan perangkat baru               | pembayaran gagal 3x                       |
+| Aturan jam                      | tidak ada                                       | di luar jam 10.00-22.00                   |
+| Permutation importance          | 20.000 baris uji                                | semua 15.000 baris uji                    |
+| Grafik                          | titik aturan angka tetap, sumbu Y dipotong      | dihitung dari data, tidak dipotong        |
+| Susunan berkas                  | 3 skrip                                         | tambah `umum.py` dan `04_cek_restoran.py` |
+| Transaksi nyata                 | tidak ada                                       | dari database restoran                    |
 
 Yang sama: rule engine, Isolation Forest 200 pohon, Gradient Boosting, skor hybrid 0,5 + 0,2 + 0,3, split 70/30, seed 42, 25% fraud samar, aturan 4 transaksi per jam, biaya alert palsu Rp25.000.
